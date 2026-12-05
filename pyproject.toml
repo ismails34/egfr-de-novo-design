@@ -1,0 +1,44 @@
+[project]
+name = "egfr-uncertainty-active-denovo"
+version = "0.1.0"
+description = "Uncertainty-aware D-MPNN surrogate + active-learning GNINA docking + PoseBusters validation for multi-objective de novo EGFR inhibitor design on an 8 GB laptop"
+requires-python = ">=3.11,<3.13"
+
+# Step 2 (Phase 0A) base scientific stack.
+# Heavier / conflicting stacks are deliberately NOT here:
+#   chemprop v2 -> Step 5 | reinvent4 -> WSL2 only, Step 7
+#   admet-ai (chemprop v1, conflicts with v2) -> own env, Step 6
+#   gnina -> native Linux binary, no Python package, Step 3
+dependencies = [
+    "pyyaml>=6.0",
+    "requests>=2.32",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "rdkit>=2024.3.1",
+    "biopython>=1.84",
+    "tqdm>=4.66",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+# Research workspace, not a distributable library: `src/` is imported via
+# pytest `pythonpath`, so uv must not try to build it as a package.
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra -q"
+markers = [
+    "network: requires internet access (RCSB PDB / ChEMBL)",
+    "slow: takes more than a few seconds",
+    "docking: requires a working GNINA/Vina binary",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
