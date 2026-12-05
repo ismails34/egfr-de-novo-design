@@ -60,11 +60,16 @@ docking:
   primary_engine: "gnina"
   gnina_version: "1.3.2"
   fallback_engine: "vina"
-  box_padding_angstrom: 6.0
+  vina_version: "1.2.7"
+  # Empirically calibrated in Step 3: padding=6.0 (size_x=27.7 A) caused out-of-cleft
+  # decoy modes (min RMSD 5.90 A at exh=16), whereas padding=4.0 (size_x=23.7 A)
+  # recovers the crystal Erlotinib pose at 1.43 A heavy-atom RMSD in ~10 s.
+  box_padding_angstrom: 4.0
   box_min_size_angstrom: 20.0
   exhaustiveness: 8
   num_modes: 9
   cnn_scoring: "rescore"
+  hinge_hbond_max_heavy_dist_angstrom: 3.6
   total_oracle_budget: 1000
   initial_pool_size: 400
   active_learning_rounds: 3

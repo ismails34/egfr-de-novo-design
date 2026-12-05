@@ -2,7 +2,7 @@
   "center_x": 21.697,
   "center_y": 0.303,
   "center_z": 52.093,
-  "size_x": 27.709,
+  "size_x": 23.709,
   "size_y": 20.0,
   "size_z": 20.0,
   "provenance": {
@@ -16,7 +16,7 @@
       4.684,
       7.099
     ],
-    "padding_angstrom": 6.0,
+    "padding_angstrom": 4.0,
     "min_size_angstrom": 20.0,
     "size_formula": "size_i = max(ligand_extent_i + 2 * padding, min_size)",
     "ligand_smiles_from_crystal": "C#Cc1cccc(Nc2ncnc3cc(OCCOC)c(OCCOC)cc23)c1",
