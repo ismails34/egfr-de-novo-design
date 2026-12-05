@@ -1,0 +1,38 @@
+# Python & Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Heavy Data, Checkpoints & Large Molecular Files
+data/raw/*.csv
+data/raw/*.sdf
+data/raw/*.smi
+data/raw/*.gz
+data/processed/*.parquet
+data/processed/*.sdf
+data/processed/*.h5
+checkpoints/
+models/*.pt
+models/*.ckpt
+models/*.pkl
+results/runs/
+
+# Keep small reference structures & metadata tracked
+!data/structures/1M17_box.json
+!data/**/.gitkeep
+!results/.gitkeep
+
+# OS, IDE & License Scratch
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.licenses/
+*.log
