@@ -1,0 +1,108 @@
+{
+  "target_chembl_id": "CHEMBL203",
+  "raw_cache": "C:\\Users\\V\u0130CTUS\\Desktop\\ila\u00e7 ke\u015ffi projesi\\data\\raw\\chembl_CHEMBL203_IC50_activities.json.gz",
+  "steps": [
+    {
+      "rule": "0. downloaded",
+      "kept": 26600,
+      "dropped": 0,
+      "note": "raw ChEMBL activities"
+    },
+    {
+      "rule": "1. standard_type",
+      "kept": 26600,
+      "dropped": 0,
+      "note": "{'IC50'}"
+    },
+    {
+      "rule": "2. assay_type",
+      "kept": 24925,
+      "dropped": 1675,
+      "note": "only 'B' (binding assays)"
+    },
+    {
+      "rule": "3. standard_units",
+      "kept": 23615,
+      "dropped": 1310,
+      "note": "nM"
+    },
+    {
+      "rule": "4. standard_relation",
+      "kept": 18381,
+      "dropped": 5234,
+      "note": "censored values ('>' / '<') are not usable as regression targets"
+    },
+    {
+      "rule": "5. standard_flag",
+      "kept": 18380,
+      "dropped": 1,
+      "note": "ChEMBL-curated"
+    },
+    {
+      "rule": "6. target_organism",
+      "kept": 18380,
+      "dropped": 0,
+      "note": "Homo sapiens"
+    },
+    {
+      "rule": "7. data_validity_comment",
+      "kept": 18123,
+      "dropped": 257,
+      "note": "drops 'Outside typical range' and similar warnings"
+    },
+    {
+      "rule": "8. wild-type only",
+      "kept": 13896,
+      "dropped": 4227,
+      "note": "1M17 is wild-type EGFR; mutant assays (L858R/T790M/...) removed"
+    },
+    {
+      "rule": "9. potential_duplicate",
+      "kept": 12288,
+      "dropped": 1608,
+      "note": "ChEMBL-flagged intra-document duplicates"
+    },
+    {
+      "rule": "10. positive IC50",
+      "kept": 12288,
+      "dropped": 0,
+      "note": "zero / missing / non-numeric values"
+    },
+    {
+      "rule": "11. has SMILES",
+      "kept": 12271,
+      "dropped": 17,
+      "note": ""
+    },
+    {
+      "rule": "12. standardisation",
+      "kept": 12271,
+      "dropped": 0,
+      "note": "desalt + neutralise + canonicalise; organometallics removed"
+    },
+    {
+      "rule": "13. pIC50 window",
+      "kept": 12271,
+      "dropped": 0,
+      "note": "[3.0, 12.0]"
+    },
+    {
+      "rule": "14. heavy atoms",
+      "kept": 12094,
+      "dropped": 177,
+      "note": "[10, 70]"
+    },
+    {
+      "rule": "15. outlier trimming",
+      "kept": 11874,
+      "dropped": 220,
+      "note": "measurements further than 1.5 log units from their group median, for groups of >= 3"
+    },
+    {
+      "rule": "16. replicate merge",
+      "kept": 9035,
+      "dropped": 104,
+      "note": "9139 unique structures; dropped those whose trimmed replicates still disagree by sigma(pIC50) > 1.0"
+    }
+  ]
+}

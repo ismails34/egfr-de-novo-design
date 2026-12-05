@@ -43,9 +43,70 @@ dataset:
   standard_units: "nM"
   standard_relations: ["="]
   assay_type: "B"  # Binding assays
-  duplicate_max_std_pic50: 0.5
   potency_threshold_active_pic50: 7.0
   potency_threshold_strong_pic50: 8.0
+
+  # --- Replicate aggregation (Step 4, Claude Code) ---------------------------
+  # CHANGED IN STEP 4: duplicate_max_std_pic50 was 0.5, it is now 1.0.
+  #
+  # Evidence. At 0.5 the rule removed 591 molecules, erlotinib among them. Its
+  # 59 surviving ChEMBL measurements span pIC50 5.21 - 10.54 with sigma = 1.19,
+  # and they form a smooth continuous distribution: a Tukey IQR test identifies
+  # ZERO outliers (q1 = 6.68, q3 = 8.35, fences 4.18 / 10.86). The spread is not
+  # noise around a true value, it is the real heterogeneity between assay
+  # formats - cell-based versus enzymatic, different ATP concentrations, and so
+  # on. Reaching sigma <= 0.5 would require trimming at +-0.75 log units, which
+  # discards 31 of 59 measurements; that is not outlier removal, it is selecting
+  # data to fit a threshold.
+  #
+  # Consequence of the old value. sigma(pIC50) across heterogeneous assays does
+  # not measure data quality, it measures how many different assay types a
+  # compound has been tested in. A 0.5 cut therefore deleted the best-studied
+  # compounds - precisely the reference drugs and clinical candidates - which is
+  # a systematic bias, not random noise rejection.
+  #
+  # 1.0 is consistent with published estimates of ChEMBL IC50 inter-laboratory
+  # reproducibility (~0.5-1.0 log units). Molecules that still disagree by more
+  # than this are dropped, because their true potency is genuinely unknown.
+  #
+  # Per-molecule sigma survives in the dataset as the `pic50_std` column, so
+  # Step 5 can down-weight noisy labels instead of treating every label as
+  # equally certain. A model should not be penalised for failing to hit a label
+  # that carries 0.8 log units of its own uncertainty.
+  duplicate_max_std_pic50: 1.0
+  outlier_max_deviation_pic50: 1.5   # measurements further than this from the group median are discarded
+  min_measurements_for_trimming: 3   # with 1-2 values there is no basis for deciding which one is wrong
+
+  # --- Step 4 curation rules (added by Claude Code) ---
+  # Only target_chembl_id + standard_type are pushed to the ChEMBL server; every
+  # other rule below is applied locally so the curation audit trail can report
+  # exactly how many records each rule removed (needed for the thesis methods
+  # section and for reviewers to reproduce the dataset).
+  chembl_api_base: "https://www.ebi.ac.uk/chembl/api/data"
+  chembl_page_size: 1000
+  chembl_max_retries: 4
+
+  # 1M17 is a WILD-TYPE EGFR crystal structure. Of the 18381 ChEMBL activities
+  # matching IC50 / assay_type B / nM / relation "=", 4266 (~23%) come from
+  # mutant assays (L858R, T790M, L861Q, ...). Training the potency surrogate on
+  # mutant SAR while docking into a wild-type pocket would make the 2D oracle
+  # and the 3D oracle disagree by construction, so mutant assays are excluded.
+  exclude_mutant_assays: true
+
+  require_empty_data_validity_comment: true  # drops "Outside typical range" etc.
+  require_standard_flag: true                # ChEMBL-curated comparable values
+  exclude_potential_duplicates: true         # intra-document duplicate rows
+  require_target_organism: "Homo sapiens"
+
+  # Sanity window on the derived label. pIC50 = 9 - log10(IC50 in nM), so this
+  # spans 1 mM (very weak) to 1 pM (unrealistically potent for a small molecule).
+  pic50_min: 3.0
+  pic50_max: 12.0
+
+  # Structure sanity filters applied after salt stripping / neutralisation.
+  min_heavy_atoms: 10
+  max_heavy_atoms: 70
+  allowed_elements: ["H", "B", "C", "N", "O", "F", "Si", "P", "S", "Cl", "Se", "Br", "I"]
 
 potency_surrogate:
   architecture: "chemprop_v2_dmpnn"

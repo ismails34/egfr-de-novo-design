@@ -1,0 +1,382 @@
+{
+  "variant": "B0",
+  "name": "ChEMBL Virtual Screening Baseline + Erlotinib Reference",
+  "description": "Virtual-screening baseline: no molecules are generated. Reports the best compounds already present in the curated ChEMBL EGFR library, plus the erlotinib structural reference measured in Step 3. Every generative variant (B1-B4) is compared against these numbers.",
+  "target": {
+    "gene": "EGFR",
+    "chembl_target_id": "CHEMBL203",
+    "uniprot_id": "P00533",
+    "pdb_id": "1M17",
+    "wild_type_only": true
+  },
+  "library": {
+    "n_molecules": 9035,
+    "n_scaffolds": 3307,
+    "n_singleton_scaffolds": 2214,
+    "largest_scaffold_size": 558,
+    "mean_measurements_per_molecule": 1.29
+  },
+  "distributions": {
+    "pic50": {
+      "n": 9035,
+      "mean": 6.8936,
+      "std": 1.3317,
+      "min": 4.0,
+      "q25": 5.8861,
+      "median": 6.9508,
+      "q75": 7.9323,
+      "max": 11.0
+    },
+    "qed": {
+      "n": 9035,
+      "mean": 0.4033,
+      "std": 0.1899,
+      "min": 0.0217,
+      "q25": 0.2471,
+      "median": 0.3797,
+      "q75": 0.5368,
+      "max": 0.9429
+    },
+    "sa_score": {
+      "n": 9035,
+      "mean": 2.996,
+      "std": 0.7015,
+      "min": 1.4479,
+      "q25": 2.5134,
+      "median": 2.8096,
+      "q75": 3.3292,
+      "max": 6.0112
+    },
+    "heavy_atoms": {
+      "n": 9035,
+      "mean": 33.48,
+      "std": 8.02,
+      "min": 10.0,
+      "q25": 28.0,
+      "median": 34.0,
+      "q75": 39.0,
+      "max": 70.0
+    }
+  },
+  "quality_filters": {
+    "n_pains": 630,
+    "frac_pains": 0.0697,
+    "n_sa_under_target": 7251,
+    "sa_score_max_target": 3.5,
+    "n_qed_over_target": 1597,
+    "qed_min_target": 0.6,
+    "n_passing_all_three": 1458
+  },
+  "potency_classes": {
+    "active_threshold_pic50": 7.0,
+    "n_active": 4423,
+    "frac_active": 0.4895,
+    "strong_threshold_pic50": 8.0,
+    "n_strong": 2151,
+    "frac_strong": 0.2381
+  },
+  "top_k": {
+    "10": {
+      "k": 10,
+      "pic50_mean": 10.5535,
+      "pic50_min": 10.301,
+      "pic50_max": 11.0,
+      "qed_mean": 0.5104,
+      "sa_score_mean": 3.0135,
+      "n_pains": 1,
+      "n_scaffolds": 7,
+      "frac_sa_under_target": 0.9
+    },
+    "100": {
+      "k": 100,
+      "pic50_mean": 9.8713,
+      "pic50_min": 9.5686,
+      "pic50_max": 11.0,
+      "qed_mean": 0.4502,
+      "sa_score_mean": 2.9672,
+      "n_pains": 5,
+      "n_scaffolds": 58,
+      "frac_sa_under_target": 0.89
+    }
+  },
+  "reference_drug": {
+    "name": "Erlotinib",
+    "standardized_smiles": "C#Cc1cccc(Nc2ncnc3cc(OCCOC)c(OCCOC)cc23)c1",
+    "present_in_library": true,
+    "molecule_chembl_id": "CHEMBL553",
+    "pic50": 7.2649,
+    "pic50_std": 0.7727,
+    "n_measurements": 45,
+    "qed": 0.4179,
+    "sa_score": 2.4783,
+    "pains": false,
+    "scaffold": "c1ccc(Nc2ncnc3ccccc23)cc1",
+    "n_library_molecules_sharing_scaffold": 558,
+    "pic50_percentile_in_library": 58.14
+  },
+  "erlotinib_structural_reference": {
+    "available": true,
+    "source": "C:\\Users\\V\u0130CTUS\\Desktop\\ila\u00e7 ke\u015ffi projesi\\results\\step3_redocking_validation.json",
+    "engine": "AutoDock Vina v1.2.7",
+    "drug_name": "Erlotinib",
+    "canonical_smiles": "C#Cc1cccc(Nc2ncnc3cc(OCCOC)c(OCCOC)cc23)c1",
+    "rmsd_threshold_angstrom": 2.0,
+    "affinity_kcal_mean": -7.264,
+    "affinity_kcal_per_seed": [
+      -7.388,
+      -7.35,
+      -7.054
+    ],
+    "rmsd_best_over_modes": {
+      "per_seed": [
+        1.345,
+        1.714,
+        1.415
+      ],
+      "mean": 1.4913,
+      "n_seeds_under_threshold": 3
+    },
+    "rmsd_top1": {
+      "per_seed": [
+        1.345,
+        1.714,
+        5.88
+      ],
+      "mean": 2.9797,
+      "n_seeds_under_threshold": 2,
+      "note": "Top-1 is the stricter, literature-standard redocking criterion. Any seed above the threshold here means the scoring function ranked a decoy pose first even though a correct pose was generated."
+    }
+  },
+  "scaffold_splits": {
+    "split_method": "bemis_murcko_scaffold_balanced",
+    "ratios": {
+      "train": 0.8,
+      "val": 0.1,
+      "test": 0.1
+    },
+    "n_molecules": 9035,
+    "n_scaffolds": 3307,
+    "seeds": {
+      "42": {
+        "sizes": {
+          "train": 7228,
+          "val": 903,
+          "test": 904
+        },
+        "scaffold_groups_per_fold": {
+          "train": 2626,
+          "val": 356,
+          "test": 325
+        },
+        "n_singleton_scaffolds": 2214,
+        "folds": {
+          "train": {
+            "n_molecules": 7228,
+            "n_scaffolds": 2626,
+            "pic50_mean": 6.8823,
+            "pic50_std": 1.3299,
+            "pic50_max": 11.0
+          },
+          "val": {
+            "n_molecules": 903,
+            "n_scaffolds": 356,
+            "pic50_mean": 6.9666,
+            "pic50_std": 1.4383,
+            "pic50_max": 10.2884
+          },
+          "test": {
+            "n_molecules": 904,
+            "n_scaffolds": 325,
+            "pic50_mean": 6.9105,
+            "pic50_std": 1.2286,
+            "pic50_max": 10.301
+          }
+        },
+        "leakage_verified": true
+      },
+      "1337": {
+        "sizes": {
+          "train": 7228,
+          "val": 903,
+          "test": 904
+        },
+        "scaffold_groups_per_fold": {
+          "train": 2586,
+          "val": 343,
+          "test": 378
+        },
+        "n_singleton_scaffolds": 2214,
+        "folds": {
+          "train": {
+            "n_molecules": 7228,
+            "n_scaffolds": 2586,
+            "pic50_mean": 6.894,
+            "pic50_std": 1.3489,
+            "pic50_max": 11.0
+          },
+          "val": {
+            "n_molecules": 903,
+            "n_scaffolds": 343,
+            "pic50_mean": 6.7023,
+            "pic50_std": 1.2122,
+            "pic50_max": 9.6383
+          },
+          "test": {
+            "n_molecules": 904,
+            "n_scaffolds": 378,
+            "pic50_mean": 7.0808,
+            "pic50_std": 1.2792,
+            "pic50_max": 11.0
+          }
+        },
+        "leakage_verified": true
+      },
+      "2026": {
+        "sizes": {
+          "train": 7228,
+          "val": 903,
+          "test": 904
+        },
+        "scaffold_groups_per_fold": {
+          "train": 2551,
+          "val": 396,
+          "test": 360
+        },
+        "n_singleton_scaffolds": 2214,
+        "folds": {
+          "train": {
+            "n_molecules": 7228,
+            "n_scaffolds": 2551,
+            "pic50_mean": 6.91,
+            "pic50_std": 1.3201,
+            "pic50_max": 11.0
+          },
+          "val": {
+            "n_molecules": 903,
+            "n_scaffolds": 396,
+            "pic50_mean": 6.814,
+            "pic50_std": 1.3472,
+            "pic50_max": 10.301
+          },
+          "test": {
+            "n_molecules": 904,
+            "n_scaffolds": 360,
+            "pic50_mean": 6.8412,
+            "pic50_std": 1.4022,
+            "pic50_max": 10.0706
+          }
+        },
+        "leakage_verified": true
+      }
+    },
+    "assignments_csv": "C:\\Users\\V\u0130CTUS\\Desktop\\ila\u00e7 ke\u015ffi projesi\\data\\processed\\egfr_scaffold_splits.csv"
+  },
+  "curation_audit": {
+    "target_chembl_id": "CHEMBL203",
+    "raw_cache": "C:\\Users\\V\u0130CTUS\\Desktop\\ila\u00e7 ke\u015ffi projesi\\data\\raw\\chembl_CHEMBL203_IC50_activities.json.gz",
+    "steps": [
+      {
+        "rule": "0. downloaded",
+        "kept": 26600,
+        "dropped": 0,
+        "note": "raw ChEMBL activities"
+      },
+      {
+        "rule": "1. standard_type",
+        "kept": 26600,
+        "dropped": 0,
+        "note": "{'IC50'}"
+      },
+      {
+        "rule": "2. assay_type",
+        "kept": 24925,
+        "dropped": 1675,
+        "note": "only 'B' (binding assays)"
+      },
+      {
+        "rule": "3. standard_units",
+        "kept": 23615,
+        "dropped": 1310,
+        "note": "nM"
+      },
+      {
+        "rule": "4. standard_relation",
+        "kept": 18381,
+        "dropped": 5234,
+        "note": "censored values ('>' / '<') are not usable as regression targets"
+      },
+      {
+        "rule": "5. standard_flag",
+        "kept": 18380,
+        "dropped": 1,
+        "note": "ChEMBL-curated"
+      },
+      {
+        "rule": "6. target_organism",
+        "kept": 18380,
+        "dropped": 0,
+        "note": "Homo sapiens"
+      },
+      {
+        "rule": "7. data_validity_comment",
+        "kept": 18123,
+        "dropped": 257,
+        "note": "drops 'Outside typical range' and similar warnings"
+      },
+      {
+        "rule": "8. wild-type only",
+        "kept": 13896,
+        "dropped": 4227,
+        "note": "1M17 is wild-type EGFR; mutant assays (L858R/T790M/...) removed"
+      },
+      {
+        "rule": "9. potential_duplicate",
+        "kept": 12288,
+        "dropped": 1608,
+        "note": "ChEMBL-flagged intra-document duplicates"
+      },
+      {
+        "rule": "10. positive IC50",
+        "kept": 12288,
+        "dropped": 0,
+        "note": "zero / missing / non-numeric values"
+      },
+      {
+        "rule": "11. has SMILES",
+        "kept": 12271,
+        "dropped": 17,
+        "note": ""
+      },
+      {
+        "rule": "12. standardisation",
+        "kept": 12271,
+        "dropped": 0,
+        "note": "desalt + neutralise + canonicalise; organometallics removed"
+      },
+      {
+        "rule": "13. pIC50 window",
+        "kept": 12271,
+        "dropped": 0,
+        "note": "[3.0, 12.0]"
+      },
+      {
+        "rule": "14. heavy atoms",
+        "kept": 12094,
+        "dropped": 177,
+        "note": "[10, 70]"
+      },
+      {
+        "rule": "15. outlier trimming",
+        "kept": 11874,
+        "dropped": 220,
+        "note": "measurements further than 1.5 log units from their group median, for groups of >= 3"
+      },
+      {
+        "rule": "16. replicate merge",
+        "kept": 9035,
+        "dropped": 104,
+        "note": "9139 unique structures; dropped those whose trimmed replicates still disagree by sigma(pIC50) > 1.0"
+      }
+    ]
+  }
+}
