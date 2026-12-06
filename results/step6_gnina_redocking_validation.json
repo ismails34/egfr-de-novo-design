@@ -1,0 +1,67 @@
+{
+  "pdb_id": "1M17",
+  "ligand_code": "AQ4",
+  "drug_name": "Erlotinib",
+  "canonical_smiles": "C#Cc1cccc(Nc2ncnc3cc(OCCOC)c(OCCOC)cc23)c1",
+  "rmsd_threshold_angstrom": 2.0,
+  "box_center": [
+    21.697,
+    0.303,
+    52.093
+  ],
+  "box_size": [
+    23.709,
+    20.0,
+    20.0
+  ],
+  "box_padding_angstrom": 4.0,
+  "engine_used": "gnina",
+  "engine_version": "gnina v1.3.2 master:f23dd2b   Built Jul  8 2025.",
+  "all_seeds_passed": true,
+  "mean_best_rmsd_angstrom": 1.344,
+  "mean_best_affinity_kcal": -7.201,
+  "per_seed": [
+    {
+      "seed": 42,
+      "engine_used": "gnina",
+      "runtime_sec": 18.385,
+      "best_vina_affinity_kcal": -7.171,
+      "best_hinge_affinity_kcal": -7.171,
+      "top1_rmsd_angstrom": 1.398,
+      "best_rmsd_angstrom": 1.398,
+      "best_rmsd_mode_rank": 1,
+      "hinge_best_rmsd_angstrom": 1.398,
+      "crystal_local_opt_affinity_kcal": null,
+      "passes_threshold": true,
+      "output_sdf": "C:\\Users\\V\u0130CTUS\\Desktop\\ila\u00e7 ke\u015ffi projesi\\data\\structures\\AQ4_redocked_seed42.sdf"
+    },
+    {
+      "seed": 1337,
+      "engine_used": "gnina",
+      "runtime_sec": 17.302,
+      "best_vina_affinity_kcal": -7.155,
+      "best_hinge_affinity_kcal": -7.155,
+      "top1_rmsd_angstrom": 1.494,
+      "best_rmsd_angstrom": 1.226,
+      "best_rmsd_mode_rank": 3,
+      "hinge_best_rmsd_angstrom": 1.226,
+      "crystal_local_opt_affinity_kcal": null,
+      "passes_threshold": true,
+      "output_sdf": "C:\\Users\\V\u0130CTUS\\Desktop\\ila\u00e7 ke\u015ffi projesi\\data\\structures\\AQ4_redocked_seed1337.sdf"
+    },
+    {
+      "seed": 2026,
+      "engine_used": "gnina",
+      "runtime_sec": 17.257,
+      "best_vina_affinity_kcal": -7.277,
+      "best_hinge_affinity_kcal": -7.277,
+      "top1_rmsd_angstrom": 8.428,
+      "best_rmsd_angstrom": 1.408,
+      "best_rmsd_mode_rank": 4,
+      "hinge_best_rmsd_angstrom": 1.408,
+      "crystal_local_opt_affinity_kcal": null,
+      "passes_threshold": true,
+      "output_sdf": "C:\\Users\\V\u0130CTUS\\Desktop\\ila\u00e7 ke\u015ffi projesi\\data\\structures\\AQ4_redocked_seed2026.sdf"
+    }
+  ]
+}

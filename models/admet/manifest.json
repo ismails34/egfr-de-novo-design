@@ -1,0 +1,38 @@
+{
+  "endpoints": [
+    "DILI",
+    "hERG"
+  ],
+  "morgan_radius": 2,
+  "morgan_nbits": 2048,
+  "label_convention": "stored models predict P(toxic); callers receive P(safe) = 1 - P(toxic)",
+  "metrics": {
+    "hERG": {
+      "endpoint": "hERG",
+      "n_total": 645,
+      "n_train": 516,
+      "n_test": 129,
+      "positive_rate_toxic": 0.6884,
+      "roc_auc": 0.7653,
+      "average_precision": 0.8404,
+      "majority_class_baseline": 0.6512
+    },
+    "DILI": {
+      "endpoint": "DILI",
+      "n_total": 475,
+      "n_train": 355,
+      "n_test": 120,
+      "positive_rate_toxic": 0.4968,
+      "roc_auc": 0.8146,
+      "average_precision": 0.7706,
+      "majority_class_baseline": 0.6333
+    }
+  },
+  "desirability_calibration": {
+    "at_10pct": 0.0700166767516282,
+    "at_90pct": 0.23156605149673018,
+    "library_n": 9035,
+    "library_median_safety": 0.10663815516978459,
+    "library_fraction_above_half": 0.007083563918096292
+  }
+}

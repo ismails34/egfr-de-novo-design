@@ -1,6 +1,6 @@
 # Proje İlerleme ve Devir Teslim Tablosu (`PROGRESS.md`)
 
-**Güncel Durum:** `Adım 5` tamamlandı -> **Sıradaki: `Adım 6` (Claude Code)**
+**Güncel Durum:** `Adım 6` tamamlandı -> **Sıradaki: `Adım 7` (Antigravity)**
 
 | Adım | Sorumlu | Durum | Özet / Çıktılar |
 | :--- | :--- | :--- | :--- |
@@ -9,8 +9,8 @@
 | **Adım 3** | Antigravity | `[x]` Tamamlandı | `src/docking/receptor_prep.py` (`pH 7.4` protonasyon + kalıntı-gruplu `PDBQT`), `src/docking/gnina_runner.py` (`GNINA` WSL2 + `AutoDock Vina v1.2.7` fallback + bütçe koruması), `scripts/setup_wsl_gnina.sh`, kutu kalibrasyonu (`padding=4.0 Å` -> `23.709x20x20 Å`) ve 3-seed sıfırdan **Erlotinib Redocking** (`mean RMSD = 1.491 Å < 2.0 Å`, `mean Vina = -7.264 kcal/mol`, `3/3 PASS`). **24/24 test geçti.** |
 | **Adım 4** | Claude Code | `[x]` Tamamlandı | `ChEMBL203` → 26.600 ham aktivite → **9.035 benzersiz molekül / 3.307 iskelet**. 16 aşamalı denetim izi, mutant tahlil ayıklama (−4.227), aykırı değer kırpma + kopya birleştirme, `QED`/`SA`/`PAINS`, 3 tohumlu `Bemis-Murcko` bölmesi (**sıfır sızıntı**) ve `B0` baseline. **51/51 test geçti.** |
 | **Adım 5** | Antigravity | `[x]` Tamamlandı | `PyTorch 2.11+cu128` + `Chemprop 2.3.1` kuruldu. `src/models/potency_ensemble.py` ile ters-varyans etiket ağırlıklı **3 iskelet tohumu × 5 D-MPNN üye = 15 model** RTX 4060'ta eğitildi (`Tepe VRAM = 0.108 GB`). Sızıntısız test `RMSE = 0.7914 ± 0.0395` (`Seed 42: 0.7379`), `R² = 0.6306`, `Spearman = 0.7977`; epistemik OOD $\sigma$ artışı **`3.57x`** (`0.168 -> 0.598`). **57/57 test geçti.** |
-| **Adım 6** | Claude Code | `[ ]` **SIRADAKİ** | Çok-amaçlı skorlayıcı (`QED + SA + ADMET + PAINS`) + başlangıç 400 molekül kenetlenmesi ve Kenetlenme Vekili eğitimi. |
-| **Adım 7** | Antigravity | `[ ]` Bekliyor | `REINVENT4` üretken RL + Murcko çeşitlilik hafızası + özel ödül köprüsü (`B1`, `B2`, `B3`) + VRAM telemetrisi. |
+| **Adım 6** | Claude Code | `[x]` Tamamlandı | `GNINA 1.3.2` WSL2/CUDA'da devreye alındı. `src/scoring/multi_objective.py` (5 bileşenli ağırlıklı **geometrik** istenirlik), `src/scoring/admet.py` (`hERG` ROC-AUC **0.7653** / `DILI` **0.8146**), `src/docking/campaign.py` (kesintiye dayanıklı kâhin defteri), `src/models/docking_surrogate.py`. **400/400 iskeleti farklı** molekül gerçekten kenetlendi (396 başarılı, bütçe **400/1000**, 3.4 saat); vekil D-MPNN test `RMSE = 0.4384` vs trivial `0.6753` (**beats_trivial ✅**), `Spearman = 0.7821`. **91/91 test geçti.** |
+| **Adım 7** | Antigravity | `[ ]` **SIRADAKİ** | `REINVENT4` üretken RL + Murcko çeşitlilik hafızası + özel ödül köprüsü (`B1`, `B2`, `B3`) + VRAM telemetrisi. |
 | **Adım 8** | Claude Code | `[ ]` Bekliyor | 3-Turlu Aktif Öğrenme Köprüsü (`400 + 3x200 = 1.000` bütçe; Tam Sistem `B4`). |
 | **Adım 9** | Antigravity | `[ ]` Bekliyor | `PoseBusters` (18 fiziksel test) + `ProLIF` (`MET769` H-bağı) + Tanimoto `< 0.40` yenilik doğrulaması. |
 | **Adım 10** | Claude Code | `[ ]` Bekliyor | Tam Ablasyon Matrisi (`B0–B4 x 3 Seed`) + `beta` duyarlılık analizi ve karşılaştırma grafikleri. |
@@ -228,3 +228,150 @@
   2. **ADMET Paket Uyarısı (`pyproject.toml` Notu):** Hatırlayacağın üzere `admet-ai` paketi eski `chemprop v1` üzerine kurulu olduğu için mevcut `.venv` içindeki **`chemprop 2.3.1` (v2) ile doğrudan aynı sanal ortamda çatışır!** `hERG` ve `DILI` uç noktaları için ya ayrı bir `uv` aracılığıyla izole alt-ortam/CLI köprüsü ya da mevcut ortamla uyumlu `Chemprop v2` / `scikit-learn` / `PyTDC` (`TDC` `hERG` & `DILI` veri setleri üzerinde eğitilmiş hızlı D-MPNN/RF kâhinleri) kullan — sakın ana `.venv` içindeki `chemprop 2.3.1`'i `chemprop 1.x`'e düşürme!
   3. Adım 4 Not 4'te tespit ettiğin `qed_min_target: 0.60` vs Erlotinib `QED = 0.418` durumunu `src/scoring/multi_objective.py` içinde yumuşak geçişli (*smooth desirability / modifier*, katı sıfırlama yerine sürekli ödül eğrisi) olarak tasarlaman kinaz inhibitör uzayı için çok sağlıklı olacaktır; gerekirse `configs/experiment.yaml`'ı gerekçesiyle güncelleyebilirsin.
   4. **Başlangıç 400 Molekül 3B Kenetlenmesi + Kenetlenme Vekili (`Docking Surrogate`):** `Split 42` eğitim setinden iskeletçe çeşitli **400 molekülü** seçip `src.docking.dock_smiles_batch` ile kenetle (`1.000` toplam bütçenin ilk `400` çağrısı!). `AutoDock Vina` modunda `400` molekül yaklaşık `400 × ~8-10 sn ≈ 55–65 dakika` sürer — **kesintiye dayanıklı (her molekül veya küçük yığın bittikçe diske kaydeden / kaldığı yerden devam eden)** yaz ki olası bir pencere kapanmasında ilerleme kaybolmasın! Ardından bu 400 kenetlenme skoru üzerinde hızlı **Kenetlenme Vekil D-MPNN** modelini (`src/models/docking_surrogate.py`) eğit (`src/models/potency_ensemble.py` içindeki `build_dmpnn_member` yapısını yeniden kullanabilirsin).
+
+
+---
+
+### Adım 6 — Claude Code (2026-12-06)
+
+**Çapraz denetim (Adım 5):** `uv run pytest` → 57/57 geçti. `src/models/potency_ensemble.py` değiştirilmedi; potens kâhini yalnızca `PotencyEnsemble.load(split_seed=42)` üzerinden tüketildi. Antigravity'nin `drop_last=False` uyarısı kenetlenme vekilinin doğrulama yükleyicisinde de uygulandı.
+
+#### 0. `GNINA 1.3.2` devreye alındı (Adım 3'ten devreden iş)
+
+Adım 3 `Vina` ile yürümüştü çünkü WSL2 kullanıcı hesabı yoktu. Kâhin bütçesinin **tamamı tek bir motora** harcanacağı için motor kararı 400 çağrıdan önce verilmek zorundaydı; bu yüzden `GNINA` önce kuruldu.
+
+- `Ubuntu-24.04` kuruldu (`wsl --install -d Ubuntu-24.04` + yeniden başlatma; bekleyen `Microsoft-Windows-Subsystem-Linux` servis işlemi yüzünden *Shut down* değil **Restart** gerekiyor).
+- **`apt` 403 / "repository is no longer signed":** Ağda düz metin `HTTP`'yi `User-Agent`'a göre engelleyen şeffaf bir vekil sunucu var. `UA x mirror` matrisi ile doğrulandı (düz `HTTP` + apt UA = 403 her yerde; `HTTPS` + aynı UA = 200). Çözüm: `sed -i 's|http://|https://|g' /etc/apt/sources.list.d/ubuntu.sources`.
+- **`GNINA` indirmesi 243 MB → 161 MB'a bozuluyordu:** `curl --retry` + `-C -` birlikte kullanıldığında curl dahili yeniden denemede 0. bayttan başlayıp dosyayı kesiyor. `wget -c` + dış yeniden deneme döngüsüne geçildi.
+- **Eksik CUDA kütüphaneleri:** `ldd` 8 eksik gösterdi; NVIDIA depolarından `cuda-cudart-12-6`, `libcublas-12-6`, `libcufft-12-6`, `libcusparse-12-6`, `libcusolver-12-6`, `cuda-nvtx-12-6`, `libcudnn9-cuda-12`, `libnvjitlink-12-6` kuruldu + `/etc/ld.so.conf.d/cuda-gnina.conf`.
+- **En kritik tuzak — `libnvrtc.so.12`:** `ldd`'de **görünmüyor**, çünkü libtorch onu çalışma anında `dlopen` ile yüklüyor. GNINA GPU'da `Aborted` (exit 134) veriyor, `--no_gpu` ile çalışıyordu; gerçek sebep ancak `stderr` logunda göründü (`c10::DynamicLibraryError ... Error in dlopen for library libnvrtc.so.12`). `cuda-nvrtc-12-6` kurulunca molekül başına süre **55 s → 13.4 s**. Runner her başarısız GPU denemesinden sonra otomatik `--no_gpu` yedeğine düştüğü için 18 s GPU'da boşa harcanıp 37 s CPU'da tekrar ediliyordu — yani hata *sessizce* sadece yavaşlık olarak görünüyordu.
+- `GNINA` yeniden başlatmadan sonra kalıcı: kütüphaneler, `ldconfig` yolu ve GPU erişimi korunuyor.
+
+#### 1. `src/scoring/admet.py` (yeni) — güvenlik vekilleri
+
+`admet-ai` **kullanılmadı**: `chemprop v1` üzerine kurulu olduğu için ana `.venv`'deki `chemprop 2.3.1` ile çatışıyor (Adım 5 Not 2). Bir alt-süreç köprüsü de Adım 7'nin ödül sıcak yolunda (64 molekül × 150 adım × kol × tohum) kabul edilemez bir maliyet olurdu. Yerine `TDC` veri setleri üzerinde yerel modeller eğitildi.
+
+- `PyTDC` Windows'ta kurulamıyor (`tiledbsoma`'ya bağımlı, Windows wheel'i yok, kaynaktan derleme `error: [WinError 2]` ile düşüyor). Çözüm: `scripts/fetch_tdc_admet.py` `tdc/metadata.py`'den Dataverse dosya kimliklerini okuyup veriyi doğrudan indiriyor (`data/external/tdc_provenance.json` ile köken kaydı).
+- **Yayınlanan satır sayısı tutmadı (655 vs 648)** — araştırıldı: 648 benzersiz SMILES, 14 kopya satır ve **çelişkili etiket taşıyan 3 molekül** var. Çelişenler atıldı, tutarlı kopyalar birleştirildi: **655 → 645**.
+- Her iki veri setinde de `1 = toksik`. Modül `P(güvenli) = 1 - P(toksik)` döndürür. Toplam `admet_safety` uç noktaların **minimumu**, ortalaması değil: ortalama, `hERG` sorununu `DILI` temizliğiyle örtmeye izin verirdi. Geçersiz `SMILES` 0.0 güvenlik alır, asla bedava geçmez.
+- `HistGradientBoostingClassifier` + Morgan (r=2, 2048 bit). Metrikler **iskelet tutma kümesinde** ölçülüp ardından tüm veriye yeniden oturtuldu.
+
+  | Uç nokta | n | ROC-AUC | AP | Toksik oranı | Çoğunluk tabanı |
+  | :--- | ---: | ---: | ---: | ---: | ---: |
+  | `hERG` | 645 | **0.7653** | 0.8404 | 0.688 | 0.651 |
+  | `DILI` | 475 | **0.8146** | 0.7706 | 0.497 | 0.633 |
+
+- **Ölçülüp düzeltilen kusur — güvenlik terimi neredeyse ayırt edici değildi.** Mutlak eşiklerle (`0.20 / 0.80`) kütüphanenin **%99.3'ü** `P(güvenli) < 0.5` altında kaldı; `d_admet` medyanı 0.053, güvenlik çarpanının tüm aralığı 0.710–0.846 (yalnızca **1.19 kat**). Yani terim sabit bir ceza gibi davranıyor, molekülleri birbirinden ayırmıyordu. Çözüm: **kütüphane yüzdelik kalibrasyonu** (`library_percentile`, n=9035) → `d=0.10 ↔ P=0.0700`, `d=0.90 ↔ P=0.2316`. Erlotinib `d_admet` **0.106 → 0.827**, Gefitinib 0.035 → 0.054, Aspirin 0.891 → 1.000. Ham olasılıklar `admet_herg_safe` / `admet_dili_safe` kolonlarında korunuyor; **kalibre edilmiş skor göreli, ham olasılık mutlak** okuma içindir (Adım 9–12 raporlaması).
+
+#### 2. `src/scoring/multi_objective.py` (yeni) — ödül yüzeyi
+
+- **Lojistik istenirlik eğrileri:** $d(x) = 1/(1+e^{-k(x-x_0)})$, $x_0=(lo+hi)/2$, $k=2\ln 9/(hi-lo)$ → tanım gereği $d(lo)=0.10$, $d(hi)=0.90$. Ters çevrilmiş çapalar (`hi < lo`, ör. `SA`) dallanma olmadan azalan eğri verir.
+- **Ağırlıklı geometrik ortalama** (aritmetik değil). Aritmetik *telafi edicidir*: yüksek potens bir `hERG` yükümlülüğünü satın alabilir. Geometrikte her amaç **zorunlu** hale gelir; biri sıfıra giderse toplam da sıfıra gider. `tests/test_step6_scoring.py::test_geometric_mean_refuses_to_let_potency_mask_toxicity` bunu kilitliyor.
+- `PAINS` çarpan olarak uygulanıyor (sert sıfırlama); `B1`–`B4` modlarında aktif bileşenler üzerinden ağırlıklar yeniden normalize ediliyor.
+- **Adım 5 Not 3/4 çözüldü:** Erlotinib `QED = 0.4179`, oysa `qed_min_target: 0.60`. Eşik **kapı olmaktan çıkarıldı**, `%90 istenirlik noktası` olarak yeniden yorumlandı (`at_10pct: 0.30`, `at_90pct: 0.60`). Böylece FDA onaylı referans ilaç `d_qed = 0.3845` ile cezalandırılır ama **elenmez**. `test_reference_drug_is_admissible_under_the_configured_qed_curve` bunu sabitliyor.
+
+#### 3. `src/docking/campaign.py` (yeni) — kâhin defteri ve `N=1000` iddiası
+
+- `data/processed/docking_oracle_calls.jsonl` tek gerçek kaynak. `OracleLedger` kalan bütçeyi, kampanya bazında faturalanan çağrıları ve tamamlanmış anahtarları tutar.
+- **Faturalandırma politikası:** ligand hazırlama hatası (`ligand_prep_error:`) faturalanmaz — motor hiç çağrılmadı. Motor çağrıldıysa **hata da olsa faturalanır**. Aksi halde "1000 çağrı" iddiası sessizce şişerdi. `test_prep_failures_are_not_billed_but_engine_failures_are`.
+- **`docking_score_column` — motor işaret uzlaşımının tek yeri.** `GNINA CNNaffinity` pK benzeridir (**yüksek iyi**), `Vina affinity` kcal/mol'dür (**düşük iyi**) ve ikisi birbirine çevrilemez. İki koruma eklendi: karışık motorlu bir defter `ValueError` ile reddedilir; `CNNaffinity`'si kısmen dolu bir defter de reddedilir (sessiz `NaN` yerine). `test_vina_scores_are_negated_but_gnina_scores_are_not`, `test_a_ledger_that_mixes_engines_is_refused`, `test_partially_rescored_gnina_results_are_refused`.
+- **Düzeltilen kendi hatam — havuz zayıf moleküllere kaymıştı.** İskelet başına seçim her ailenin aynı sıralama konumlarından örnekleyince havuz medyanı kütüphane medyanının altına düşüyordu. Pozisyon rotasyonu eklendi: medyan **6.81 → 7.01** (kütüphane medyanı 6.95). `test_initial_pool_is_not_biased_toward_weak_members_of_each_series`.
+- **Kesintiye dayanıklılık gerçek koşulda doğrulandı:** kullanıcı 85. molekülde bilgisayarı kapattı; yeniden başlatmada defter `kayıt 85 / benzersiz 85 / tekrar 0` okudu ve kampanya **hiçbir molekülü yeniden kenetlemeden** devam etti.
+
+#### 4. Başlangıç havuzu ve gerçek 3B kenetlenme (`400/1000` çağrı)
+
+| Ölçüm | Değer |
+| :--- | :--- |
+| Havuz | **400 molekül / 400 benzersiz iskelet** (rastgele seçim 297 iskelet, en büyük seri 35 molekül verirdi) |
+| Kaynak | `Split 42` **yalnızca eğitim** bölmesi (`test_initial_pool_comes_only_from_the_training_split`) |
+| `pIC50` | 5.00 – 10.43, medyan **7.01**, std 1.194 |
+| Motor | `gnina v1.3.2` (`cnn_scoring: rescore`, `exhaustiveness: 8`) |
+| Başarılı | **396 / 400** |
+| `CNNaffinity` | ort **7.730** ± 0.5936 (5.295 – 9.161) |
+| Menteşe H-bağı | **%92.4** |
+| Toplam süre | 12.287 s (**3.4 saat**) |
+| **Bütçe** | **400 faturalandı / 1000** → Adım 8'e **600 kaldı** |
+
+**4 başarısızlık (%1.0), hepsi faturalandı, toplam 60 dakika yedi:**
+
+| Molekül | Hata | Süre |
+| :--- | :--- | ---: |
+| `pool_0096_CHEMBL5749405` | zaman aşımı | 1930 s |
+| `pool_0098_CHEMBL3894102` | zaman aşımı | 875 s |
+| `pool_0252_CHEMBL5772330` | zaman aşımı | 744 s |
+| `pool_0210_CHEMBL5847689` | `zero_poses_generated` | 21 s |
+
+- Zaman aşımları: `gnina_runner.py` çağrı başına 600 s sınır koyuyor ve başarısız GPU denemesinden sonra otomatik `--no_gpu` yedeğine düştüğü için tek molekül 2 × 600 s'ye kadar çıkabiliyor. Üçü de çok esnek, çok halkalı büyük moleküllerdi.
+- `pool_0210` **bir kenetlenme hatası değil, geri-okuma hatası.** Ham `GNINA` çıktısında **9 poz üretilmiş** (26 KB), ama sülfoksit (`[S+]([O-])`) `SDF`'ye yüksüz nötr `S=O` olarak yazıldığı için `RDKit` dokuz pozun hepsini birden reddetti (`Explicit valence for atom # 16 O, 2, is greater than permitted`) ve `_poses.sdf` 0 bayt kaldı. **Yüklü sülfoksit / sülfon / N-oksit taşıyan her molekül aynı şekilde bir çağrı yiyip boşa gidiyor.**
+
+#### 5. `GNINA` vs `Vina` redocking (Adım 3'ün dosyası **ezilmedi**)
+
+`results/step6_gnina_redocking_validation.json` olarak **ayrı** yazıldı.
+
+| Motor | top-1 RMSD (3 tohum) | top-1 ortalama | top-1 geçen | best-of-modes ort. |
+| :--- | :--- | ---: | :---: | ---: |
+| `Vina` (Adım 3) | 1.345 / 1.714 / 5.880 | **2.980 Å** | 2/3 | 1.491 Å (3/3) |
+| `GNINA` (Adım 6) | 1.398 / 1.494 / 8.428 | **3.773 Å** | 2/3 | **1.344 Å** (3/3) |
+
+- `GNINA` **katı top-1 ölçütünde `Vina`'yı geçmiyor**; örnekleme daha iyi (best-of-modes 1.344 < 1.491) ama `seed 2026`'daki yanlış sıralama daha da kötüleşiyor (8.428 > 5.880). İkisi de 2/3.
+- **`exhaustiveness` bunu düzeltmiyor:** 8 → 2/3, 16 → 2/3, 32 → **1/3** (32 daha kötü). Yani sorun örnekleme yetersizliği değil **skorlama**; bu yüzden `exhaustiveness: 8` bilinçli olarak korundu (daha pahalısı daha iyi değil).
+- **Menteşe H-bağı ölçütü hakkında önemli bulgu:** 9 pozun **9'u da** menteşe H-bağı kuruyor — 8.428 Å'lık ters çevrilmiş çürük poz dahil. Hangi atomun bağ yaptığı incelendi: hepsi kinazolin halka azotları (`N1`/`N3`) üzerinden **2.07–2.66 Å**'da gerçek menteşe H-bağı yapıyor; çürük poz basitçe ters dönmüş moleküldür. Doğru çerçeve: **menteşe H-bağı bağlanma modu için gerekli ama yeterli değil.**
+
+#### 6. `src/models/docking_surrogate.py` (yeni) — kenetlenme vekili
+
+- **Hash tabanlı kat ataması:** `sha256(f"{split_seed}:{mol_id}")` → her molekül Adım 8'de veri 400'den 1000'e büyürken **katını korur**. Satır indeksine dayalı bölme olsaydı turlar arası "iyileşme" sızıntıdan gelebilirdi. `test_fold_assignment_survives_dataset_growth`.
+- 3 üye (seed 11/22/33), potens topluluğundan kasten daha küçük: ~400 etiketten başlıyor ve aşırı kendinden emin bir vekil küçük $\sigma$ bildirip Adım 8'in keşfini durdurur.
+- **Yakalanan ve düzeltilen ciddi hata — çifte ölçek dönüşümü.** İlk eğitim `test_RMSE = 4.476`, `R² = -43.40`, `beats_trivial = false` verdi; buna karşın `Spearman = 0.576` sağlıklı görünüyordu. `MAE = 4.443` ile `RMSE = 4.476` neredeyse eşitti (oran 1.007) → hata dağılmış değil, **sabit kaymaydı**. Sebep: chemprop üyesinin gömülü `UnscaleTransform`'u çıktıyı standartlaştırılmış birimden ham birime çeviriyor, ama hedefler `train_dset.normalize_targets()` çağrılmadığı için **ham bırakılmıştı**; ağ ham ortalamayı öğrendi, dönüşüm ortalamayı bir kez daha ekledi: $7.7195 \times (1 + 0.5867) = 12.249$ — ölçülen Erlotinib tahmini **12.146**. Dönüşüm monoton olduğu için **`Spearman` ve `Pearson` hiç bozulmadı; kusur yalnızca `RMSE`'de görünüyordu.** Düzeltme: `train_dset.normalize_targets()` + aynı ölçekleyici `val_dset`'e; test hedefleri ham kalır.
+
+  | | Hatalı | Düzeltilmiş |
+  | :--- | ---: | ---: |
+  | `test_rmse` | 4.4760 | **0.4384** |
+  | `test_r2` | −43.40 | **0.5740** |
+  | `test_spearman` | 0.5758 | 0.7821 |
+  | `beats_trivial` | **false** | **true** |
+  | Erlotinib `d_docking` | 1.0000 (doymuş) | 0.2045 |
+
+  Hata yalnızca metrikleri değil **ödül yüzeyini de bozuyordu**: istenirlik eğrisi gerçek kenetlenme skorlarının yüzdeliklerinden (7.443 / 8.453) kalibre edilirken tahminler 12'li bandda geldiği için **her molekül `d_docking = 1.0` alıyordu** — yani kenetlenme terimi tamamen etkisizdi. Adım 7/8'e böyle girilseydi ödülün 0.30 ağırlıklı bileşeni sessizce sabit kalacaktı.
+- **Regresyon testi eklendi** (`test_surrogate_predicts_in_the_units_of_its_labels`): sentetik bir deftere karşı gerçek eğitim yolunu koşturup tahminlerin **konumunu** (korelasyonunu değil) doğruluyor. Negatif kontrol yapıldı — hata geri konulduğunda test `predictions centred at 10.015 but labels at 7.573` ile düşüyor. Testin 60 epok kullanması zorunlu: 8 epokta ağ henüz 0 civarında çıktı verdiği için dönüşüm onu tam ortalamaya taşıyor ve **hata gizleniyor**.
+
+**Vekil model nihai metrikleri** (`results/step6_docking_surrogate_metrics.json`):
+
+| Ölçüm | Değer |
+| :--- | :--- |
+| Bölme | 280 eğitim / 59 doğrulama / 57 test (hash katları) |
+| Hedef | `gnina_cnn_affinity`, ort 7.7195 ± 0.5867 |
+| **test RMSE** | **0.4384** |
+| **trivial RMSE** (eğitim ortalaması) | 0.6753 → **`beats_trivial` ✅ %35 daha iyi** |
+| test MAE / R² | 0.3304 / **0.5740** |
+| test Spearman / Pearson | **0.7821** / 0.7851 |
+| Tekil üye RMSE | 0.4241 (**topluluk kazancı −0.0144**) |
+| Eğitim süresi | 15.97 s |
+| **Tepe VRAM** | **0.0518 GB** (`≤ 3.5 GB` tavanının 68 katı altında) |
+
+**Dürüst not:** topluluk kazancı **negatif** (−0.0144) — 3 üye, tekil üyeden `RMSE` olarak marjinal biçimde *kötü*. 280 eğitim noktasında ortalama alma `RMSE`'yi iyileştirmiyor. Topluluğun buradaki değeri nokta tahmini değil, Adım 8'in keşif terimi için ürettiği $\sigma$'dır; yine de `B4` raporlanırken bu sayı saklanmamalı.
+
+#### 7. Ödül yüzeyi ve Erlotinib çapası (`B3`, `beta = 1.0`)
+
+Aktif ağırlıklar: potens **0.30**, kenetlenme **0.30**, `QED` 0.15, `SA` 0.15, `ADMET` 0.10.
+
+| Bileşen | Erlotinib ham | `d` |
+| :--- | ---: | ---: |
+| `pIC50` LCB | 8.0024 (μ 8.053, σ 0.051) | 0.5786 |
+| Kenetlenme (vekil) | 7.6357 | 0.2045 |
+| `QED` | 0.4179 | 0.3845 |
+| `SA` | 2.4783 | 0.9819 |
+| `ADMET` (kalibre) | 0.2084 | 0.8273 |
+| **Toplam `B3` skoru** | | **0.4469** |
+
+- Erlotinib başlangıç havuzuna karşı **86.8. yüzdelikte**. Havuz ödülü: ortalama 0.2843, medyan 0.2741, maksimum 0.7929.
+- `beta` taraması monotonik azalıyor (`0.0 / 0.5 / 1.0 / 2.0`), yani `LCB` cezası beklendiği gibi davranıyor.
+
+#### 8. Çapraz adım koruması
+
+`run_erlotinib_redocking()` varsayılan argümanlarla çağrıldığında `results/step3_redocking_validation.json` ve `data/structures/AQ4_redocked_seed*.sdf` dosyalarına yazar — `output_json=None` "dosya yazma" değil **"kanonik Adım 3 dosyasını yaz"** anlamına geliyor. `exhaustiveness` taramasını yaparken bu, Antigravity'nin `Vina` referansını sessizce `GNINA` çıktısıyla ezdi. **Dosyalar `git checkout` ile aynen geri yüklendi** (`motor: vina`, top-1 `1.345 / 1.714 / 5.880`, ortalama best 1.491 Å) ve fonksiyona dokunulmadı; onun yerine `test_step3_vina_reference_is_not_overwritten_by_a_later_engine` testi değerleri sabitledi, böylece aynı kaza bir daha sessiz kalmaz. Doğru kullanım: hem `output_json=` **hem** `structures_dir=` verilmeli.
+
+#### 9. Testler
+
+`tests/test_step6_scoring.py` (34 yeni test) → **Toplam `91/91` geçti.** Sessiz başarısızlıkları yakalayanlar: motor işaret uzlaşımı, geometrik ortalamanın telafi etmeyi reddi, kat atamasının veri büyümesine dayanması, faturalandırma politikası, karışık/kısmi motor defterleri, vekilin birim konumu, havuz yanlılığı, `QED` eğrisinin referans ilacı kabulü ve Adım 3 çapasının korunması.
+
+- **Değiştirilen yapılandırma** (`configs/experiment.yaml`): `multi_objective_scoring.desirability` (gerekçeleriyle), `multi_objective_scoring.admet`, `multi_objective_scoring.initial_pool` ve yeni `docking_surrogate:` bölümü eklendi. `primary_engine: "gnina"`, `exhaustiveness: 8`, `total_oracle_budget: 1000`, `initial_pool_size: 400` **değiştirilmedi** (doğrulandı).

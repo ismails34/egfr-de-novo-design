@@ -1,0 +1,177 @@
+{
+  "step": 6,
+  "split_seed": 42,
+  "config_digest": {
+    "initial_pool_size": 400,
+    "total_oracle_budget": 1000,
+    "primary_engine": "gnina",
+    "aggregation": "weighted_geometric"
+  },
+  "admet": {
+    "endpoints": {
+      "hERG": {
+        "endpoint": "hERG",
+        "n_total": 645,
+        "n_train": 516,
+        "n_test": 129,
+        "positive_rate_toxic": 0.6884,
+        "roc_auc": 0.7653,
+        "average_precision": 0.8404,
+        "majority_class_baseline": 0.6512
+      },
+      "DILI": {
+        "endpoint": "DILI",
+        "n_total": 475,
+        "n_train": 355,
+        "n_test": 120,
+        "positive_rate_toxic": 0.4968,
+        "roc_auc": 0.8146,
+        "average_precision": 0.7706,
+        "majority_class_baseline": 0.6333
+      }
+    },
+    "desirability_calibration": {
+      "at_10pct": 0.0700166767516282,
+      "at_90pct": 0.23156605149673018,
+      "library_n": 9035,
+      "library_median_safety": 0.10663815516978459,
+      "library_fraction_above_half": 0.007083563918096292
+    }
+  },
+  "initial_pool": {
+    "n": 400,
+    "unique_scaffolds": 400,
+    "max_molecules_per_scaffold": 1,
+    "pic50_min": 5.0,
+    "pic50_median": 7.0088,
+    "pic50_max": 10.4318,
+    "pic50_std": 1.1944,
+    "random_sampling_would_give_scaffolds": 297,
+    "random_sampling_largest_series": 35
+  },
+  "docking_campaign": {
+    "skipped": true
+  },
+  "docking_scores": {
+    "score_kind": "gnina_cnn_affinity",
+    "n": 396,
+    "mean": 7.73,
+    "std": 0.5936,
+    "min": 5.295,
+    "max": 9.161,
+    "hinge_hbond_rate": 0.9242
+  },
+  "docking_surrogate": {
+    "split_seed": 42,
+    "score_kind": "gnina_cnn_affinity",
+    "n_train": 280,
+    "n_val": 59,
+    "n_test": 57,
+    "ensemble_size": 3,
+    "test_rmse": 0.4384,
+    "test_mae": 0.3304,
+    "test_r2": 0.574,
+    "test_spearman": 0.7821,
+    "test_pearson": 0.7851,
+    "single_member_test_rmse": 0.4241,
+    "ensemble_gain_rmse": -0.0144,
+    "label_mean": 7.7195,
+    "label_std": 0.5867,
+    "trivial_rmse": 0.6753,
+    "beats_trivial": true,
+    "train_runtime_sec": 15.97,
+    "peak_vram_gb": 0.0518
+  },
+  "reward_surface": {
+    "mode": {
+      "name": "B3",
+      "use_lcb": true,
+      "use_multi_objective": true,
+      "use_active_learning": false,
+      "beta": 1.0,
+      "single_member": false
+    },
+    "aggregation": "weighted_geometric",
+    "weights_active": {
+      "potency": 0.3,
+      "docking": 0.3,
+      "qed": 0.15,
+      "sa_score": 0.15,
+      "admet": 0.1
+    },
+    "curves": {
+      "potency": {
+        "at_10pct": 6.0,
+        "at_90pct": 9.5,
+        "midpoint": 7.75,
+        "steepness": 1.255557
+      },
+      "qed": {
+        "at_10pct": 0.3,
+        "at_90pct": 0.6,
+        "midpoint": 0.45,
+        "steepness": 14.648164
+      },
+      "sa_score": {
+        "at_10pct": 6.0,
+        "at_90pct": 3.5,
+        "midpoint": 4.75,
+        "steepness": -1.75778
+      },
+      "admet": {
+        "at_10pct": 0.070017,
+        "at_90pct": 0.231566,
+        "midpoint": 0.150791,
+        "steepness": 27.201895
+      },
+      "docking": {
+        "at_10pct": 7.443,
+        "at_90pct": 8.4525,
+        "midpoint": 7.94775,
+        "steepness": 4.353095
+      }
+    },
+    "components_loaded": {
+      "potency": true,
+      "docking_surrogate": true,
+      "admet": true
+    }
+  },
+  "reference_drug_anchor": {
+    "name": "Erlotinib",
+    "smiles": "COCCOc1cc2ncnc(Nc3cccc(C#C)c3)c2cc1OCCOC",
+    "qed": 0.4179,
+    "sa_score": 2.4783,
+    "pic50_mean": 8.053,
+    "pic50_std": 0.0506,
+    "pic50_lcb": 8.0024,
+    "docking_pred": 7.6357,
+    "admet_safety": 0.2084,
+    "d_potency": 0.5786,
+    "d_docking": 0.2045,
+    "d_qed": 0.3845,
+    "d_sa_score": 0.9819,
+    "d_admet": 0.8273,
+    "score": 0.4469,
+    "pains": false,
+    "percentile_vs_initial_pool": 86.75
+  },
+  "initial_pool_reward": {
+    "mean": 0.2843,
+    "median": 0.2741,
+    "max": 0.7929,
+    "n_scored": 400
+  },
+  "ledger": {
+    "ledger_path": "C:\\Users\\VİCTUS\\Desktop\\ilaç keşfi projesi\\data\\processed\\docking_oracle_calls.jsonl",
+    "total_budget": 1000,
+    "billed_calls": 400,
+    "remaining": 600,
+    "records_total": 400,
+    "unbilled_prep_failures": 0,
+    "billed_by_campaign": {
+      "initial_pool": 400
+    }
+  },
+  "runtime_sec": 39.75
+}

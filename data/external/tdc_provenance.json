@@ -1,0 +1,22 @@
+{
+  "source": "Harvard Dataverse, file ids taken from TDC tdc/metadata.py name2id",
+  "label_convention": "1 = toxic (hERG blocker / DILI positive)",
+  "datasets": {
+    "hERG": {
+      "dataverse_file_id": 4259588,
+      "raw_rows": 655,
+      "contradictory_molecules_dropped": 3,
+      "final_rows": 645,
+      "toxic_rows": 444,
+      "csv": "tdc_herg.csv"
+    },
+    "DILI": {
+      "dataverse_file_id": 4259585,
+      "raw_rows": 475,
+      "contradictory_molecules_dropped": 0,
+      "final_rows": 475,
+      "toxic_rows": 236,
+      "csv": "tdc_dili.csv"
+    }
+  }
+}

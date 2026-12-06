@@ -133,6 +133,37 @@ potency_surrogate:
   lcb_default_beta: 1.0
   lcb_beta_sweep: [0.0, 0.5, 1.0, 2.0]
 
+docking_surrogate:
+  # Cheap 2D stand-in for the 3D oracle, trained in Step 6 on the 400 real
+  # docking scores and retrained each Step 8 active-learning round.
+  #
+  # Deliberately SMALLER than the potency ensemble: that one learns from 7228
+  # molecules, this one starts from ~400. Reusing the 300-dim / 5-member
+  # configuration on 400 points would overfit, and - worse for this project -
+  # it would overfit *quietly*, because an overconfident surrogate reports a
+  # small sigma and the Step 8 acquisition function would then stop exploring
+  # exactly when it should.
+  architecture: "chemprop_v2_dmpnn"
+  ensemble_size: 3
+  ensemble_seeds: [11, 22, 33]
+  message_hidden_dim: 200
+  depth: 3
+  dropout: 0.15
+  ffn_hidden_dim: 200
+  ffn_num_layers: 2
+  max_epochs: 80
+  early_stopping_patience: 15
+  batch_size: 32
+  init_lr: 0.0001
+  max_lr: 0.0008
+  final_lr: 0.00005
+  warmup_epochs: 2
+  model_dir: "models/docking_surrogate"
+  split_ratios:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+
 docking:
   primary_engine: "gnina"
   gnina_version: "1.3.2"
@@ -165,6 +196,114 @@ multi_objective_scoring:
     qed: 0.15
     sa_score: 0.15
     admet_safety: 0.10
+
+  # --- Step 6 (Claude Code): hard thresholds -> smooth desirability -----------
+  # WHY THIS SECTION EXISTS. Step 4 reported that erlotinib - the FDA-approved
+  # reference drug this whole project is benchmarked against - has QED = 0.4179,
+  # which FAILS the `qed_min_target: 0.60` above. Used as a hard gate, that
+  # threshold disqualifies the reference molecule, so a generator that rediscovered
+  # erlotinib exactly would score zero. The same applies to most approved kinase
+  # inhibitors: they are large and lipophilic, and QED punishes both.
+  #
+  # The fix is not to lower the target but to stop treating it as a gate. Every
+  # objective below is mapped through a two-parameter logistic desirability
+  # d(x) in (0, 1) defined by the pair (x_at_10pct, x_at_90pct):
+  #
+  #     d(x) = 1 / (1 + exp(-k * (x - x0))),  x0 = (lo + hi) / 2,
+  #     k = 2 * ln(9) / (hi - lo)   so that  d(lo) = 0.10 and d(hi) = 0.90.
+  #
+  # This keeps `qed_min_target` meaningful (it is now the 90%-desirability point
+  # rather than a cliff), gives RL a non-zero gradient everywhere, and lets a
+  # molecule trade a mediocre QED against genuinely better potency or safety.
+  #
+  # ANCHOR CHECK: under these settings erlotinib scores d_QED = 0.385 and
+  # d_SA = 0.980. It is admissible but not favoured on drug-likeness - which is
+  # the correct behaviour, because B0 already showed that beating erlotinib on
+  # raw potency is easy (42% of the library does), so the contribution this
+  # project claims is novelty + 3D validity + synthesizability, and the scorer
+  # must therefore keep pressure on QED rather than hand out credit for matching
+  # an approved drug that is itself only moderately drug-like.
+  desirability:
+    aggregation: "weighted_geometric"  # or "weighted_arithmetic"; see note below
+    # Geometric mean is the default because a weighted ARITHMETIC mean is
+    # compensatory: a molecule predicted to be extremely potent can buy its way
+    # out of a hERG liability, which is precisely the reward-hacking failure mode
+    # this project exists to measure. The geometric mean makes every objective
+    # a necessary condition - one near-zero component drags the product down and
+    # cannot be offset. Step 10 can ablate this choice.
+    qed:
+      at_10pct: 0.30          # below this a molecule is genuinely not drug-like
+      at_90pct: 0.60          # == qed_min_target above
+    sa_score:
+      at_10pct: 6.00          # Ertl SA runs 1 (trivial) to 10 (intractable)
+      at_90pct: 3.50          # == sa_score_max_target above; note lo > hi => decreasing
+    potency_pic50:
+      at_10pct: 6.00          # 1 uM; weaker than any useful EGFR lead
+      at_90pct: 9.50          # 0.3 nM; B0 Top-100 mean is 9.87, so this does not saturate
+    admet_safety:
+      # CALIBRATED, not absolute - and the reason is measured, not assumed.
+      #
+      # The TDC hERG training set is 68.8% blockers, so the classifier's
+      # posterior sits under that prior rather than under a realistic
+      # chemical-space one. Scored across the 9035-molecule curated library,
+      # 99.3% of molecules come out below P(safe) = 0.5; erlotinib gets 0.208
+      # and gefitinib 0.045, i.e. the model calls both approved drugs hERG
+      # blockers. (Both do carry real but manageable hERG liabilities, so this
+      # is not nonsense - it is a shifted scale.)
+      #
+      # With absolute anchors of 0.20/0.80 the consequence was that d_admet had
+      # a median of 0.053 and a 95th percentile of 0.188, so in the weighted
+      # geometric mean the safety multiplier only ranged from 0.710 to 0.846:
+      # the safest molecule in the library scored just 1.19x better than the
+      # most toxic one. The objective was spending 10% of the weight budget to
+      # depress every score by a quarter while barely ranking anything.
+      #
+      # Anchoring on library percentiles instead restores the full range. The
+      # term now means "safer than the typical EGFR compound", which is the
+      # comparison lead optimisation actually cares about.
+      #
+      # CAVEAT, to be repeated in the thesis: this makes the safety objective a
+      # RELATIVE signal. A molecule can score well here and still be an absolute
+      # hERG risk. The raw probabilities stay in the `admet_herg_safe` /
+      # `admet_dili_safe` columns precisely so Steps 9-12 can report absolute
+      # numbers rather than these calibrated ones.
+      calibration: "library_percentile"   # or "absolute" to use the anchors below
+      at_10pct: 0.20          # P(safe); used only when calibration == "absolute"
+      at_90pct: 0.80
+      library_percentile_at_10pct: 25.0
+      library_percentile_at_90pct: 90.0
+    # Docking anchors are NOT fixed here: they are calibrated in Step 6 from the
+    # empirical distribution of the 400 real 3D docking scores, because the scale
+    # is engine-dependent (Vina affinity in kcal/mol vs GNINA CNNaffinity in pK
+    # units) and hardcoding either would silently break the other. The fitted
+    # values are written to results/step6_docking_surrogate_metrics.json.
+    docking_calibration_percentiles:
+      at_10pct: 25.0          # percentile of the initial pool mapped to d = 0.10
+      at_90pct: 90.0          # percentile of the initial pool mapped to d = 0.90
+
+  # ADMET surrogates. `admet-ai` is NOT used: it depends on chemprop v1 and would
+  # force a downgrade of the chemprop 2.3.1 that the Step 5 potency ensemble is
+  # built on. Instead both endpoints are trained locally from the frozen TDC
+  # datasets in data/external/ (Morgan fingerprint + gradient-boosted trees),
+  # which keeps everything CPU-only, in-process, and free of a second environment.
+  admet:
+    model_dir: "models/admet"
+    morgan_radius: 2
+    morgan_nbits: 2048
+    n_estimators: 500
+    test_fraction: 0.2
+    # Both TDC endpoints are labelled 1 = TOXIC (hERG blocker / DILI positive),
+    # so the safety score reported by the scorer is P(class 0) = P(not toxic).
+    datasets:
+      hERG: "data/external/tdc_herg.csv"
+      DILI: "data/external/tdc_dili.csv"
+
+  # Scaffold-diverse selection of the initial docking pool (Step 6).
+  initial_pool:
+    source_split_seed: 42
+    source_split: "train"
+    max_per_scaffold: 3       # stops the 558-molecule erlotinib series dominating
+    min_potency_pic50: 5.0    # do not spend oracle calls on known-inactive matter
 
 reinvent_rl:
   engine: "reinvent4"
