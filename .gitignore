@@ -19,9 +19,10 @@ data/processed/*.parquet
 data/processed/*.sdf
 data/processed/*.h5
 checkpoints/
-models/*.pt
-models/*.ckpt
-models/*.pkl
+models/**/*.pt
+models/**/*.ckpt
+models/**/*.pkl
+!models/**/manifest.json
 results/runs/
 
 # Keep small reference structures & metadata tracked

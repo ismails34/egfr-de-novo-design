@@ -1,0 +1,60 @@
+{
+  "split_seed": 42,
+  "architecture": "chemprop_v2_dmpnn",
+  "ensemble_size": 5,
+  "ensemble_seeds": [
+    101,
+    202,
+    303,
+    404,
+    505
+  ],
+  "variance_scale_alpha": 3.6395,
+  "lcb_default_beta": 1.0,
+  "ensemble_val_rmse": 0.9268,
+  "ensemble_test_rmse": 0.7379,
+  "ensemble_test_r2": 0.6393,
+  "peak_vram_gb": 0.0,
+  "members": [
+    {
+      "member_index": 0,
+      "ensemble_seed": 101,
+      "best_epoch": 23,
+      "val_rmse": 0.9696,
+      "test_rmse": 0.811,
+      "checkpoint_relpath": "models/potency_ensemble/seed_42/member_0_s101.pt"
+    },
+    {
+      "member_index": 1,
+      "ensemble_seed": 202,
+      "best_epoch": 42,
+      "val_rmse": 0.9342,
+      "test_rmse": 0.7575,
+      "checkpoint_relpath": "models/potency_ensemble/seed_42/member_1_s202.pt"
+    },
+    {
+      "member_index": 2,
+      "ensemble_seed": 303,
+      "best_epoch": 40,
+      "val_rmse": 1.0091,
+      "test_rmse": 0.7673,
+      "checkpoint_relpath": "models/potency_ensemble/seed_42/member_2_s303.pt"
+    },
+    {
+      "member_index": 3,
+      "ensemble_seed": 404,
+      "best_epoch": 50,
+      "val_rmse": 0.9604,
+      "test_rmse": 0.7597,
+      "checkpoint_relpath": "models/potency_ensemble/seed_42/member_3_s404.pt"
+    },
+    {
+      "member_index": 4,
+      "ensemble_seed": 505,
+      "best_epoch": 43,
+      "val_rmse": 0.9401,
+      "test_rmse": 0.7857,
+      "checkpoint_relpath": "models/potency_ensemble/seed_42/member_4_s505.pt"
+    }
+  ]
+}

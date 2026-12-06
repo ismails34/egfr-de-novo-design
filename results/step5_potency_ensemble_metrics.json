@@ -1,0 +1,565 @@
+{
+  "phase": "Step 5 (Phase 2A) - 5-Member Chemprop v2 D-MPNN Potency Ensemble & LCB Calibration",
+  "architecture": "chemprop_v2_dmpnn",
+  "ensemble_size": 5,
+  "split_seeds_evaluated": [
+    42,
+    1337,
+    2026
+  ],
+  "aggregate_across_seeds": {
+    "ensemble_test_rmse_mean": 0.7914,
+    "ensemble_test_rmse_std": 0.0395,
+    "single_member_test_rmse_mean": 0.8282,
+    "ensemble_rmse_gain_over_single": 0.0368,
+    "ensemble_test_r2_mean": 0.6306,
+    "ensemble_test_r2_std": 0.0187,
+    "ensemble_test_spearman_mean": 0.7977,
+    "coverage_68_total_mean": 0.7176,
+    "coverage_95_total_mean": 0.937,
+    "coverage_68_clean_mean": 0.701,
+    "coverage_95_clean_mean": 0.931,
+    "in_domain_sigma_mean": 0.1676,
+    "far_scaffold_sigma_mean": 0.3009,
+    "non_kinase_ood_sigma_mean": 0.5978,
+    "peak_vram_gb_max": 0.1065,
+    "total_wall_time_sec": 60.45
+  },
+  "calibration_figure": "results/figures/step5_uncertainty_calibration.png",
+  "per_seed": [
+    {
+      "split_seed": 42,
+      "n_train": 7228,
+      "n_val": 903,
+      "n_test": 904,
+      "ensemble_size": 5,
+      "device_used": "cuda",
+      "total_train_time_sec": 1.95,
+      "peak_vram_gb": 0.0,
+      "single_member_rmse_mean": 0.7762,
+      "single_member_rmse_std": 0.02,
+      "single_member_r2_mean": 0.6006,
+      "ensemble_val_rmse": 0.9268,
+      "ensemble_test_rmse": 0.7379,
+      "ensemble_test_mae": 0.5537,
+      "ensemble_test_r2": 0.6393,
+      "ensemble_test_pearson_r": 0.8064,
+      "ensemble_test_spearman_rho": 0.8105,
+      "variance_scale_alpha": 3.6395,
+      "val_nll_uncalibrated": 2.1204,
+      "val_nll_calibrated": 1.3063,
+      "test_nll_calibrated": 1.0999,
+      "coverage_68_total_test": 0.7799,
+      "coverage_95_total_test": 0.9757,
+      "coverage_68_clean_subset": 0.7652,
+      "coverage_95_clean_subset": 0.9723,
+      "n_clean_subset": 758,
+      "error_sigma_spearman_clean": 0.2332,
+      "error_sigma_spearman_all": 0.243,
+      "sparsification_rmse_by_keep_frac": {
+        "100%": 0.7429,
+        "80%": 0.6575,
+        "60%": 0.6046,
+        "40%": 0.5599,
+        "20%": 0.5058
+      },
+      "ood_bins": {
+        "in_domain_train_sample": {
+          "n": 400,
+          "mean_sigma": 0.1587,
+          "median_sigma": 0.1435,
+          "mean_mu": 7.0032,
+          "mean_tanimoto_dist": 0.0
+        },
+        "novel_scaffold_near_lt_0.40": {
+          "n": 744,
+          "mean_sigma": 0.2005,
+          "median_sigma": 0.1809,
+          "mean_mu": 7.0746,
+          "mean_tanimoto_dist": 0.2242
+        },
+        "novel_scaffold_mid_0.40_0.60": {
+          "n": 126,
+          "mean_sigma": 0.2573,
+          "median_sigma": 0.234,
+          "mean_mu": 6.465,
+          "mean_tanimoto_dist": 0.4909
+        },
+        "novel_scaffold_far_ge_0.60": {
+          "n": 34,
+          "mean_sigma": 0.3048,
+          "median_sigma": 0.3135,
+          "mean_mu": 5.7866,
+          "mean_tanimoto_dist": 0.699
+        },
+        "external_non_kinase_ood_panel": {
+          "n": 12,
+          "mean_sigma": 0.6226,
+          "median_sigma": 0.6543,
+          "mean_mu": 5.8463,
+          "mean_tanimoto_dist": 0.8144
+        }
+      },
+      "lcb_beta_summary": {
+        "0.0": {
+          "beta": 0.0,
+          "test_top20_true_pic50_mean": 8.6789,
+          "test_top20_true_strong_frac": 0.8,
+          "test_top20_mean_sigma": 0.2052,
+          "ood_panel_mean_lcb": 5.8463,
+          "ood_panel_max_lcb": 7.1955
+        },
+        "0.5": {
+          "beta": 0.5,
+          "test_top20_true_pic50_mean": 8.7272,
+          "test_top20_true_strong_frac": 0.85,
+          "test_top20_mean_sigma": 0.1733,
+          "ood_panel_mean_lcb": 5.5351,
+          "ood_panel_max_lcb": 6.8408
+        },
+        "1.0": {
+          "beta": 1.0,
+          "test_top20_true_pic50_mean": 8.7272,
+          "test_top20_true_strong_frac": 0.85,
+          "test_top20_mean_sigma": 0.1733,
+          "ood_panel_mean_lcb": 5.2238,
+          "ood_panel_max_lcb": 6.4861
+        },
+        "2.0": {
+          "beta": 2.0,
+          "test_top20_true_pic50_mean": 8.7528,
+          "test_top20_true_strong_frac": 0.85,
+          "test_top20_mean_sigma": 0.1511,
+          "ood_panel_mean_lcb": 4.6012,
+          "ood_panel_max_lcb": 5.7766
+        }
+      },
+      "erlotinib_pred_mean": 8.053,
+      "erlotinib_pred_std": 0.0506,
+      "erlotinib_true_pic50": 7.2649,
+      "members": [
+        {
+          "member_index": 0,
+          "ensemble_seed": 101,
+          "best_epoch": 23,
+          "epochs_ran": 23,
+          "best_val_loss_scaled": 0.53154,
+          "val_rmse": 0.9696,
+          "test_rmse": 0.811,
+          "test_r2": 0.5642,
+          "train_time_sec": 0.908,
+          "peak_vram_gb": 0.0,
+          "checkpoint_path": "models/potency_ensemble/seed_42/member_0_s101.pt"
+        },
+        {
+          "member_index": 1,
+          "ensemble_seed": 202,
+          "best_epoch": 42,
+          "epochs_ran": 42,
+          "best_val_loss_scaled": 0.49367,
+          "val_rmse": 0.9342,
+          "test_rmse": 0.7575,
+          "test_r2": 0.6199,
+          "train_time_sec": 0.044,
+          "peak_vram_gb": 0.0,
+          "checkpoint_path": "models/potency_ensemble/seed_42/member_1_s202.pt"
+        },
+        {
+          "member_index": 2,
+          "ensemble_seed": 303,
+          "best_epoch": 40,
+          "epochs_ran": 40,
+          "best_val_loss_scaled": 0.5765,
+          "val_rmse": 1.0091,
+          "test_rmse": 0.7673,
+          "test_r2": 0.61,
+          "train_time_sec": 0.042,
+          "peak_vram_gb": 0.0,
+          "checkpoint_path": "models/potency_ensemble/seed_42/member_2_s303.pt"
+        },
+        {
+          "member_index": 3,
+          "ensemble_seed": 404,
+          "best_epoch": 50,
+          "epochs_ran": 50,
+          "best_val_loss_scaled": 0.52221,
+          "val_rmse": 0.9604,
+          "test_rmse": 0.7597,
+          "test_r2": 0.6177,
+          "train_time_sec": 0.04,
+          "peak_vram_gb": 0.0,
+          "checkpoint_path": "models/potency_ensemble/seed_42/member_3_s404.pt"
+        },
+        {
+          "member_index": 4,
+          "ensemble_seed": 505,
+          "best_epoch": 43,
+          "epochs_ran": 43,
+          "best_val_loss_scaled": 0.50013,
+          "val_rmse": 0.9401,
+          "test_rmse": 0.7857,
+          "test_r2": 0.591,
+          "train_time_sec": 0.039,
+          "peak_vram_gb": 0.0,
+          "checkpoint_path": "models/potency_ensemble/seed_42/member_4_s505.pt"
+        }
+      ]
+    },
+    {
+      "split_seed": 1337,
+      "n_train": 7228,
+      "n_val": 903,
+      "n_test": 904,
+      "ensemble_size": 5,
+      "device_used": "cuda",
+      "total_train_time_sec": 1.065,
+      "peak_vram_gb": 0.0,
+      "single_member_rmse_mean": 0.8402,
+      "single_member_rmse_std": 0.0182,
+      "single_member_r2_mean": 0.5684,
+      "ensemble_val_rmse": 0.6956,
+      "ensemble_test_rmse": 0.8043,
+      "ensemble_test_mae": 0.594,
+      "ensemble_test_r2": 0.6047,
+      "ensemble_test_pearson_r": 0.7791,
+      "ensemble_test_spearman_rho": 0.7814,
+      "variance_scale_alpha": 2.8101,
+      "val_nll_uncalibrated": 1.3297,
+      "val_nll_calibrated": 1.0438,
+      "test_nll_calibrated": 1.2157,
+      "coverage_68_total_test": 0.6958,
+      "coverage_95_total_test": 0.9071,
+      "coverage_68_clean_subset": 0.6736,
+      "coverage_95_clean_subset": 0.8964,
+      "n_clean_subset": 772,
+      "error_sigma_spearman_clean": 0.1506,
+      "error_sigma_spearman_all": 0.1538,
+      "sparsification_rmse_by_keep_frac": {
+        "100%": 0.8152,
+        "80%": 0.7339,
+        "60%": 0.7169,
+        "40%": 0.6334,
+        "20%": 0.5951
+      },
+      "ood_bins": {
+        "in_domain_train_sample": {
+          "n": 400,
+          "mean_sigma": 0.164,
+          "median_sigma": 0.1485,
+          "mean_mu": 6.8205,
+          "mean_tanimoto_dist": 0.0
+        },
+        "novel_scaffold_near_lt_0.40": {
+          "n": 742,
+          "mean_sigma": 0.2074,
+          "median_sigma": 0.1879,
+          "mean_mu": 7.28,
+          "mean_tanimoto_dist": 0.222
+        },
+        "novel_scaffold_mid_0.40_0.60": {
+          "n": 120,
+          "mean_sigma": 0.2707,
+          "median_sigma": 0.2503,
+          "mean_mu": 6.343,
+          "mean_tanimoto_dist": 0.4787
+        },
+        "novel_scaffold_far_ge_0.60": {
+          "n": 42,
+          "mean_sigma": 0.2893,
+          "median_sigma": 0.2682,
+          "mean_mu": 5.8791,
+          "mean_tanimoto_dist": 0.6989
+        },
+        "external_non_kinase_ood_panel": {
+          "n": 12,
+          "mean_sigma": 0.7601,
+          "median_sigma": 0.726,
+          "mean_mu": 6.3645,
+          "mean_tanimoto_dist": 0.8133
+        }
+      },
+      "lcb_beta_summary": {
+        "0.0": {
+          "beta": 0.0,
+          "test_top20_true_pic50_mean": 9.2636,
+          "test_top20_true_strong_frac": 0.95,
+          "test_top20_mean_sigma": 0.2791,
+          "ood_panel_mean_lcb": 6.3645,
+          "ood_panel_max_lcb": 8.2418
+        },
+        "0.5": {
+          "beta": 0.5,
+          "test_top20_true_pic50_mean": 9.2236,
+          "test_top20_true_strong_frac": 0.95,
+          "test_top20_mean_sigma": 0.2656,
+          "ood_panel_mean_lcb": 5.9845,
+          "ood_panel_max_lcb": 7.8629
+        },
+        "1.0": {
+          "beta": 1.0,
+          "test_top20_true_pic50_mean": 9.2518,
+          "test_top20_true_strong_frac": 0.95,
+          "test_top20_mean_sigma": 0.2463,
+          "ood_panel_mean_lcb": 5.6044,
+          "ood_panel_max_lcb": 7.4839
+        },
+        "2.0": {
+          "beta": 2.0,
+          "test_top20_true_pic50_mean": 9.2267,
+          "test_top20_true_strong_frac": 0.95,
+          "test_top20_mean_sigma": 0.1972,
+          "ood_panel_mean_lcb": 4.8443,
+          "ood_panel_max_lcb": 6.7261
+        }
+      },
+      "erlotinib_pred_mean": 7.8035,
+      "erlotinib_pred_std": 0.097,
+      "erlotinib_true_pic50": 7.2649,
+      "members": [
+        {
+          "member_index": 0,
+          "ensemble_seed": 101,
+          "best_epoch": 21,
+          "epochs_ran": 21,
+          "best_val_loss_scaled": 0.29186,
+          "val_rmse": 0.7287,
+          "test_rmse": 0.843,
+          "test_r2": 0.5657,
+          "train_time_sec": 0.047,
+          "peak_vram_gb": 0.0,
+          "checkpoint_path": "models/potency_ensemble/seed_1337/member_0_s101.pt"
+        },
+        {
+          "member_index": 1,
+          "ensemble_seed": 202,
+          "best_epoch": 29,
+          "epochs_ran": 29,
+          "best_val_loss_scaled": 0.30097,
+          "val_rmse": 0.7402,
+          "test_rmse": 0.8184,
+          "test_r2": 0.5907,
+          "train_time_sec": 0.047,
+          "peak_vram_gb": 0.0,
+          "checkpoint_path": "models/potency_ensemble/seed_1337/member_1_s202.pt"
+        },
+        {
+          "member_index": 2,
+          "ensemble_seed": 303,
+          "best_epoch": 40,
+          "epochs_ran": 40,
+          "best_val_loss_scaled": 0.27807,
+          "val_rmse": 0.7112,
+          "test_rmse": 0.8464,
+          "test_r2": 0.5622,
+          "train_time_sec": 0.039,
+          "peak_vram_gb": 0.0,
+          "checkpoint_path": "models/potency_ensemble/seed_1337/member_2_s303.pt"
+        },
+        {
+          "member_index": 3,
+          "ensemble_seed": 404,
+          "best_epoch": 36,
+          "epochs_ran": 36,
+          "best_val_loss_scaled": 0.29338,
+          "val_rmse": 0.7309,
+          "test_rmse": 0.8238,
+          "test_r2": 0.5853,
+          "train_time_sec": 0.041,
+          "peak_vram_gb": 0.0,
+          "checkpoint_path": "models/potency_ensemble/seed_1337/member_3_s404.pt"
+        },
+        {
+          "member_index": 4,
+          "ensemble_seed": 505,
+          "best_epoch": 28,
+          "epochs_ran": 28,
+          "best_val_loss_scaled": 0.29819,
+          "val_rmse": 0.7366,
+          "test_rmse": 0.8695,
+          "test_r2": 0.538,
+          "train_time_sec": 0.037,
+          "peak_vram_gb": 0.0,
+          "checkpoint_path": "models/potency_ensemble/seed_1337/member_4_s505.pt"
+        }
+      ]
+    },
+    {
+      "split_seed": 2026,
+      "n_train": 7228,
+      "n_val": 903,
+      "n_test": 904,
+      "ensemble_size": 5,
+      "device_used": "cuda",
+      "total_train_time_sec": 57.433,
+      "peak_vram_gb": 0.1065,
+      "single_member_rmse_mean": 0.8683,
+      "single_member_rmse_std": 0.0163,
+      "single_member_r2_mean": 0.6165,
+      "ensemble_val_rmse": 0.7731,
+      "ensemble_test_rmse": 0.832,
+      "ensemble_test_mae": 0.6358,
+      "ensemble_test_r2": 0.6479,
+      "ensemble_test_pearson_r": 0.8054,
+      "ensemble_test_spearman_rho": 0.8012,
+      "variance_scale_alpha": 3.033,
+      "val_nll_uncalibrated": 1.5787,
+      "val_nll_calibrated": 1.0851,
+      "test_nll_calibrated": 1.3016,
+      "coverage_68_total_test": 0.677,
+      "coverage_95_total_test": 0.9281,
+      "coverage_68_clean_subset": 0.6643,
+      "coverage_95_clean_subset": 0.9242,
+      "n_clean_subset": 831,
+      "error_sigma_spearman_clean": 0.2312,
+      "error_sigma_spearman_all": 0.2283,
+      "sparsification_rmse_by_keep_frac": {
+        "100%": 0.8311,
+        "80%": 0.769,
+        "60%": 0.7509,
+        "40%": 0.7309,
+        "20%": 0.709
+      },
+      "ood_bins": {
+        "in_domain_train_sample": {
+          "n": 400,
+          "mean_sigma": 0.18,
+          "median_sigma": 0.1698,
+          "mean_mu": 6.9685,
+          "mean_tanimoto_dist": 0.0
+        },
+        "novel_scaffold_near_lt_0.40": {
+          "n": 706,
+          "mean_sigma": 0.2077,
+          "median_sigma": 0.1791,
+          "mean_mu": 6.9805,
+          "mean_tanimoto_dist": 0.2289
+        },
+        "novel_scaffold_mid_0.40_0.60": {
+          "n": 151,
+          "mean_sigma": 0.2633,
+          "median_sigma": 0.2448,
+          "mean_mu": 6.5949,
+          "mean_tanimoto_dist": 0.4779
+        },
+        "novel_scaffold_far_ge_0.60": {
+          "n": 47,
+          "mean_sigma": 0.3085,
+          "median_sigma": 0.3061,
+          "mean_mu": 5.9207,
+          "mean_tanimoto_dist": 0.6715
+        },
+        "external_non_kinase_ood_panel": {
+          "n": 12,
+          "mean_sigma": 0.4107,
+          "median_sigma": 0.3889,
+          "mean_mu": 6.4019,
+          "mean_tanimoto_dist": 0.8106
+        }
+      },
+      "lcb_beta_summary": {
+        "0.0": {
+          "beta": 0.0,
+          "test_top20_true_pic50_mean": 9.4466,
+          "test_top20_true_strong_frac": 1.0,
+          "test_top20_mean_sigma": 0.2205,
+          "ood_panel_mean_lcb": 6.4019,
+          "ood_panel_max_lcb": 8.4604
+        },
+        "0.5": {
+          "beta": 0.5,
+          "test_top20_true_pic50_mean": 9.4466,
+          "test_top20_true_strong_frac": 1.0,
+          "test_top20_mean_sigma": 0.2205,
+          "ood_panel_mean_lcb": 6.1965,
+          "ood_panel_max_lcb": 7.909
+        },
+        "1.0": {
+          "beta": 1.0,
+          "test_top20_true_pic50_mean": 9.389,
+          "test_top20_true_strong_frac": 1.0,
+          "test_top20_mean_sigma": 0.1955,
+          "ood_panel_mean_lcb": 5.9911,
+          "ood_panel_max_lcb": 7.3576
+        },
+        "2.0": {
+          "beta": 2.0,
+          "test_top20_true_pic50_mean": 9.3191,
+          "test_top20_true_strong_frac": 1.0,
+          "test_top20_mean_sigma": 0.1828,
+          "ood_panel_mean_lcb": 5.5804,
+          "ood_panel_max_lcb": 6.6371
+        }
+      },
+      "erlotinib_pred_mean": 7.9818,
+      "erlotinib_pred_std": 0.1207,
+      "erlotinib_true_pic50": 7.2649,
+      "members": [
+        {
+          "member_index": 0,
+          "ensemble_seed": 101,
+          "best_epoch": 19,
+          "epochs_ran": 19,
+          "best_val_loss_scaled": 0.37623,
+          "val_rmse": 0.81,
+          "test_rmse": 0.8864,
+          "test_r2": 0.6004,
+          "train_time_sec": 0.053,
+          "peak_vram_gb": 0.0,
+          "checkpoint_path": "models/potency_ensemble/seed_2026/member_0_s101.pt"
+        },
+        {
+          "member_index": 1,
+          "ensemble_seed": 202,
+          "best_epoch": 29,
+          "epochs_ran": 29,
+          "best_val_loss_scaled": 0.36558,
+          "val_rmse": 0.7983,
+          "test_rmse": 0.8893,
+          "test_r2": 0.5978,
+          "train_time_sec": 0.053,
+          "peak_vram_gb": 0.0,
+          "checkpoint_path": "models/potency_ensemble/seed_2026/member_1_s202.pt"
+        },
+        {
+          "member_index": 2,
+          "ensemble_seed": 303,
+          "best_epoch": 28,
+          "epochs_ran": 28,
+          "best_val_loss_scaled": 0.38313,
+          "val_rmse": 0.817,
+          "test_rmse": 0.8506,
+          "test_r2": 0.632,
+          "train_time_sec": 0.04,
+          "peak_vram_gb": 0.0,
+          "checkpoint_path": "models/potency_ensemble/seed_2026/member_2_s303.pt"
+        },
+        {
+          "member_index": 3,
+          "ensemble_seed": 404,
+          "best_epoch": 26,
+          "epochs_ran": 26,
+          "best_val_loss_scaled": 0.3866,
+          "val_rmse": 0.8205,
+          "test_rmse": 0.8547,
+          "test_r2": 0.6285,
+          "train_time_sec": 0.047,
+          "peak_vram_gb": 0.0,
+          "checkpoint_path": "models/potency_ensemble/seed_2026/member_3_s404.pt"
+        },
+        {
+          "member_index": 4,
+          "ensemble_seed": 505,
+          "best_epoch": 25,
+          "epochs_ran": 35,
+          "best_val_loss_scaled": 0.36253,
+          "val_rmse": 0.7945,
+          "test_rmse": 0.8603,
+          "test_r2": 0.6236,
+          "train_time_sec": 56.346,
+          "peak_vram_gb": 0.1065,
+          "checkpoint_path": "models/potency_ensemble/seed_2026/member_4_s505.pt"
+        }
+      ]
+    }
+  ]
+}

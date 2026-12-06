@@ -112,8 +112,24 @@ potency_surrogate:
   architecture: "chemprop_v2_dmpnn"
   ensemble_size: 5
   ensemble_seeds: [101, 202, 303, 404, 505]
+  message_hidden_dim: 300
+  depth: 3
+  dropout: 0.10
+  ffn_hidden_dim: 300
+  ffn_num_layers: 2
   max_epochs: 50
+  early_stopping_patience: 10
   batch_size: 64
+  init_lr: 0.0001
+  max_lr: 0.001
+  final_lr: 0.0001
+  warmup_epochs: 2
+  # Heteroscedastic inverse-variance sample weighting using Step 4's `pic50_std`
+  # column: w_i = 1 / (sigma_0^2 + pic50_std_i^2), normalised to mean 1.0 on train.
+  use_inverse_variance_sample_weights: true
+  label_noise_floor_pic50: 0.35
+  low_noise_eval_max_std_pic50: 0.25
+  model_dir: "models/potency_ensemble"
   lcb_default_beta: 1.0
   lcb_beta_sweep: [0.0, 0.5, 1.0, 2.0]
 

@@ -1,6 +1,6 @@
 # Proje İlerleme ve Devir Teslim Tablosu (`PROGRESS.md`)
 
-**Güncel Durum:** `Adım 4` tamamlandı -> **Sıradaki: `Adım 5` (Antigravity)**
+**Güncel Durum:** `Adım 5` tamamlandı -> **Sıradaki: `Adım 6` (Claude Code)**
 
 | Adım | Sorumlu | Durum | Özet / Çıktılar |
 | :--- | :--- | :--- | :--- |
@@ -8,8 +8,8 @@
 | **Adım 2** | Claude Code | `[x]` Tamamlandı | `uv` + Python 3.12.16 ortamı (`pyproject.toml`, `uv.lock`), `src/data/pdb_prep.py`, `tests/test_pdb_prep.py` (12 test). `1M17` indirildi; reseptör temizlendi (2497 atom, 20 su + 14 altLoc-B atomu çıkarıldı); `AQ4` Erlotinib bağ sıralarıyla ayrıştırıldı (SMILES eşleşmesi **doğrulandı**); `MET769` yapıdan teyit edildi (ligana 2.70 Å); `1M17_box.json` ligand koordinatlarından türetildi. **16/16 test geçti.** |
 | **Adım 3** | Antigravity | `[x]` Tamamlandı | `src/docking/receptor_prep.py` (`pH 7.4` protonasyon + kalıntı-gruplu `PDBQT`), `src/docking/gnina_runner.py` (`GNINA` WSL2 + `AutoDock Vina v1.2.7` fallback + bütçe koruması), `scripts/setup_wsl_gnina.sh`, kutu kalibrasyonu (`padding=4.0 Å` -> `23.709x20x20 Å`) ve 3-seed sıfırdan **Erlotinib Redocking** (`mean RMSD = 1.491 Å < 2.0 Å`, `mean Vina = -7.264 kcal/mol`, `3/3 PASS`). **24/24 test geçti.** |
 | **Adım 4** | Claude Code | `[x]` Tamamlandı | `ChEMBL203` → 26.600 ham aktivite → **9.035 benzersiz molekül / 3.307 iskelet**. 16 aşamalı denetim izi, mutant tahlil ayıklama (−4.227), aykırı değer kırpma + kopya birleştirme, `QED`/`SA`/`PAINS`, 3 tohumlu `Bemis-Murcko` bölmesi (**sıfır sızıntı**) ve `B0` baseline. **51/51 test geçti.** |
-| **Adım 5** | Antigravity | `[ ]` **SIRADAKİ** | 5'li `Chemprop v2` D-MPNN Ensemble eğitimi, belirsizlik kalibrasyonu ve `LCB` çıkarım modülü. |
-| **Adım 6** | Claude Code | `[ ]` Bekliyor | Çok-amaçlı skorlayıcı (`QED + SA + ADMET + PAINS`) + başlangıç 400 molekül kenetlenmesi ve Kenetlenme Vekili eğitimi. |
+| **Adım 5** | Antigravity | `[x]` Tamamlandı | `PyTorch 2.11+cu128` + `Chemprop 2.3.1` kuruldu. `src/models/potency_ensemble.py` ile ters-varyans etiket ağırlıklı **3 iskelet tohumu × 5 D-MPNN üye = 15 model** RTX 4060'ta eğitildi (`Tepe VRAM = 0.108 GB`). Sızıntısız test `RMSE = 0.7914 ± 0.0395` (`Seed 42: 0.7379`), `R² = 0.6306`, `Spearman = 0.7977`; epistemik OOD $\sigma$ artışı **`3.57x`** (`0.168 -> 0.598`). **57/57 test geçti.** |
+| **Adım 6** | Claude Code | `[ ]` **SIRADAKİ** | Çok-amaçlı skorlayıcı (`QED + SA + ADMET + PAINS`) + başlangıç 400 molekül kenetlenmesi ve Kenetlenme Vekili eğitimi. |
 | **Adım 7** | Antigravity | `[ ]` Bekliyor | `REINVENT4` üretken RL + Murcko çeşitlilik hafızası + özel ödül köprüsü (`B1`, `B2`, `B3`) + VRAM telemetrisi. |
 | **Adım 8** | Claude Code | `[ ]` Bekliyor | 3-Turlu Aktif Öğrenme Köprüsü (`400 + 3x200 = 1.000` bütçe; Tam Sistem `B4`). |
 | **Adım 9** | Antigravity | `[ ]` Bekliyor | `PoseBusters` (18 fiziksel test) + `ProLIF` (`MET769` H-bağı) + Tanimoto `< 0.40` yenilik doğrulaması. |
@@ -198,3 +198,33 @@
 4. **Erlotinib'in QED'i 0.418, oysa `multi_objective_scoring.qed_min_target: 0.60`.** FDA onaylı referans ilaç kendi hedefimizi geçemiyor. Adım 6'da (Claude Code) ödül fonksiyonu yazılırken bu eşik gözden geçirilecek; Adım 5'i etkilemiyor ama bilinmesi gerekiyor.
 5. **Adım 3 redocking'inde `seed 2026` için top-1 RMSD 5.88 Å** (doğru poz 2. sırada, 1.415 Å). Literatürdeki redocking başarı ölçütü top-1'dir; best-of-modes daha hoşgörülü. `B0` raporunda her iki sayı da kayıtlı (`rmsd_top1` ve `rmsd_best_over_modes`) ki katı olan sessizce kaybolmasın. Skorlama fonksiyonunun doğru pozu 1. sıraya koyamaması Adım 7/8'de vekil kenetlenme modelinin etiket gürültüsü olarak geri gelecek.
 6. **WSL2 durumu:** Ubuntu 24.04 kuruldu (`--no-launch` ile kayıtlı) ama **kullanıcı hesabı henüz oluşturulmadı**, dolayısıyla GNINA hâlâ devrede değil. Adım 3 Vina ile yürüdü. `scripts/setup_wsl.sh` (6 aşamalı) ve `scripts/setup_wsl_gnina.sh` hazır bekliyor.
+
+---
+
+### Adım 5 — Antigravity (2026-12-06)
+
+**Çapraz denetim (Adım 4):** `uv run pytest` → 51/51 geçti. `src/data/chembl_egfr.py`, `src/data/scaffold_split.py` ve `src/data/b0_baseline.py` değiştirilmedi; tüm katmanlar doğrudan `load_split(seed)` üzerinden okundu.
+
+- **Ortam & GPU Kurulumu:**
+  - `pyproject.toml` içine `pytorch-cu128` (`explicit = true`) kaynağı tanımlanarak `torch 2.11.0+cu128`, `chemprop 2.3.1`, `lightning 2.6.6`, `scikit-learn 1.9.1` ve `matplotlib 3.11.2` çatışmasız kuruldu (`NVIDIA GeForce RTX 4060 Laptop GPU` doğrulandı).
+  - Yakalanan gerçek kütüphane tuzağı: `chemprop.data.build_dataloader` varsayılan `drop_last=None` ayarında `len(dataset) % batch_size == 1` olduğunda (ör. tek molekül çıkarımı veya `N=1` artık yığın) son molekülü sessizce düşürüyordu; çıkarım ve doğrulama yükleyicilerinde `drop_last=False` zorlanarak birim testiyle kilitlendi.
+
+- **Yeni Modül (`src/models/potency_ensemble.py`):**
+  - **Ters-Varyans Heteroskedastik Örnek Ağırlıklandırma (Adım 4 `pic50_std` Entegrasyonu):** $w_i \propto 1 / (\sigma_0^2 + \texttt{pic50\_std}_i^2)$ ($\sigma_0 = 0.35$) ile temiz ölçümler daha yüksek ağırlık alırken yüksek tahlil-arası yayılımlı etiketler (`pic50_std ~ 0.8`) veriden silinmeden istatistiksel olarak dengelendi.
+  - **15 D-MPNN Modeli Eğitimi (`3 İskelet Bölmesi [42, 1337, 2026] × 5 Topluluk Üyesi [101..505]`):** `bf16-mixed` hassasiyet ve önbellekli `MolGraph` ile eğitilip `weights_only=True` uyumlu saf tensör kontrol noktaları (`models/potency_ensemble/seed_<S>/member_<k>_s<seed>.pt`, `.gitignore`'da) ve izlenen `manifest.json` olarak kaydedildi.
+  - **Epistemik vs. Aleatorik Belirsizlik Ayrıştırması:** Doğrulama katmanında $\sigma_{\text{total}}^2(x) = \alpha^2 \sigma_{\text{ens}}^2(x) + (\sigma_0^2 + \texttt{pic50\_std}^2)$ üzerinden Gaussian NLL ile $\alpha$ kalibre edildi; hem temiz alt kümede (`pic50_std <= 0.25`) hem tam test setinde kapsama ve seyreltme (*sparsification*) eğrileri doğrulandı.
+  - **Hızlı Çıkarım API'si:** `PotencyEnsemble.load(split_seed)`, `.predict(smiles, beta)` (`PotencyPredictionBatch`: `mean_pic50`, `std_pic50`, `calibrated_std_pic50`, `lcb_pic50`, `valid_mask`), `B1` varyantı için `.predict_single_member()` ve ardışık GPU disiplini için `.release_gpu()`.
+
+- **3-Tohumlu Sızıntısız İskelet Testi ve OOD Sonuçları (`results/step5_potency_ensemble_metrics.json` & `results/figures/step5_uncertainty_calibration.png`):**
+  - **Tahmin Başarısı:** Topluluk Test `RMSE = 0.7914 ± 0.0395` (`Seed 42: 0.7379`), Tekil Model Ortalama `RMSE = 0.8282` (`+0.0368` topluluk kazancı ✅), `R² = 0.6306 ± 0.0187`, `Spearman ρ = 0.7977`.
+  - **Kalibrasyon Kapsaması:** Temiz alt kümede (`pic50_std <= 0.25`) nominal `%68 / %95` için ampirik **`%70.1 / %93.1`**; tam test setinde **`%71.8 / %93.7`**. Seyreltme eğrisi üç tohumda da `%100 -> %20` boyunca monotonik olarak hatayı düşürdü (`Seed 42: 0.7429 -> 0.5058`).
+  - **OOD Epistemik Genişleme (Temel İddia #1 Kanıtı):** Eğitim içi `σ = 0.1676` → Uzak yeni kinaz iskeletleri (`Tanimoto dist >= 0.60`) `σ = 0.3009` → Kinaz-dışı OOD moleküller `σ = 0.5978` (**`3.57x` artış**). `beta = 0.0`'da OOD sahte şampiyonu `7.196` (>7.0 aktif eşiği) skor alırken `beta = 1.0` `LCB` bunu `6.486`'ya bastırdı ve gerçek yeni iskelet Top-20 isabet oranını `%80 -> %85`'e çıkardı.
+  - **Donanım:** Tepe GPU kullanımı **`0.108 GB VRAM`** (`<= 3.5 GB` tavanının 32 kat altında).
+
+- **Testler:** `tests/test_potency_ensemble.py` (6 yeni test) → **Toplam `57/57` geçti (`30.73 s`).**
+
+- **Claude Code İçin Notlar (`Adım 6`):**
+  1. Potens kâhinini doğrudan `from src.models import PotencyEnsemble` (`ens = PotencyEnsemble.load(split_seed=42)`) ile yükleyebilirsin; işin bittiğinde ardışık VRAM kuralı gereği `ens.release_gpu()` çağırmayı unutma.
+  2. **ADMET Paket Uyarısı (`pyproject.toml` Notu):** Hatırlayacağın üzere `admet-ai` paketi eski `chemprop v1` üzerine kurulu olduğu için mevcut `.venv` içindeki **`chemprop 2.3.1` (v2) ile doğrudan aynı sanal ortamda çatışır!** `hERG` ve `DILI` uç noktaları için ya ayrı bir `uv` aracılığıyla izole alt-ortam/CLI köprüsü ya da mevcut ortamla uyumlu `Chemprop v2` / `scikit-learn` / `PyTDC` (`TDC` `hERG` & `DILI` veri setleri üzerinde eğitilmiş hızlı D-MPNN/RF kâhinleri) kullan — sakın ana `.venv` içindeki `chemprop 2.3.1`'i `chemprop 1.x`'e düşürme!
+  3. Adım 4 Not 4'te tespit ettiğin `qed_min_target: 0.60` vs Erlotinib `QED = 0.418` durumunu `src/scoring/multi_objective.py` içinde yumuşak geçişli (*smooth desirability / modifier*, katı sıfırlama yerine sürekli ödül eğrisi) olarak tasarlaman kinaz inhibitör uzayı için çok sağlıklı olacaktır; gerekirse `configs/experiment.yaml`'ı gerekçesiyle güncelleyebilirsin.
+  4. **Başlangıç 400 Molekül 3B Kenetlenmesi + Kenetlenme Vekili (`Docking Surrogate`):** `Split 42` eğitim setinden iskeletçe çeşitli **400 molekülü** seçip `src.docking.dock_smiles_batch` ile kenetle (`1.000` toplam bütçenin ilk `400` çağrısı!). `AutoDock Vina` modunda `400` molekül yaklaşık `400 × ~8-10 sn ≈ 55–65 dakika` sürer — **kesintiye dayanıklı (her molekül veya küçük yığın bittikçe diske kaydeden / kaldığı yerden devam eden)** yaz ki olası bir pencere kapanmasında ilerleme kaybolmasın! Ardından bu 400 kenetlenme skoru üzerinde hızlı **Kenetlenme Vekil D-MPNN** modelini (`src/models/docking_surrogate.py`) eğit (`src/models/potency_ensemble.py` içindeki `build_dmpnn_member` yapısını yeniden kullanabilirsin).
