@@ -307,11 +307,24 @@ multi_objective_scoring:
 
 reinvent_rl:
   engine: "reinvent4"
+  prior_filename: "reinvent_pubchem.prior"
+  prior_zenodo_record_id: "15641296"
+  prior_expected_bytes: 23528840
   diversity_filter: "IdenticalMurckoScaffold"
   bucket_size: 25
   minsimilarity: 0.40
+  diversity_minscore: 0.35
   batch_size: 64
   steps_per_round: 150
+  smoke_test_steps: 30
+  learning_rate: 0.0001
+  dap_sigma: 120.0
+  randomize_smiles: true
+  isomeric_smiles: false
+  use_inception: true
+  inception_memory_size: 50
+  inception_sample_size: 10
+  scorer_device: "cpu"  # Keeps surrogates off CUDA while REINVENT4 Prior+Agent hold the GPU
 
 validation:
   posebusters_require_all_18: true

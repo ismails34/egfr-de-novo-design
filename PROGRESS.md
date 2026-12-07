@@ -1,6 +1,6 @@
 # Proje İlerleme ve Devir Teslim Tablosu (`PROGRESS.md`)
 
-**Güncel Durum:** `Adım 6` tamamlandı -> **Sıradaki: `Adım 7` (Antigravity)**
+**Güncel Durum:** `Adım 7` tamamlandı -> **Sıradaki: `Adım 8` (Claude Code)**
 
 | Adım | Sorumlu | Durum | Özet / Çıktılar |
 | :--- | :--- | :--- | :--- |
@@ -10,8 +10,8 @@
 | **Adım 4** | Claude Code | `[x]` Tamamlandı | `ChEMBL203` → 26.600 ham aktivite → **9.035 benzersiz molekül / 3.307 iskelet**. 16 aşamalı denetim izi, mutant tahlil ayıklama (−4.227), aykırı değer kırpma + kopya birleştirme, `QED`/`SA`/`PAINS`, 3 tohumlu `Bemis-Murcko` bölmesi (**sıfır sızıntı**) ve `B0` baseline. **51/51 test geçti.** |
 | **Adım 5** | Antigravity | `[x]` Tamamlandı | `PyTorch 2.11+cu128` + `Chemprop 2.3.1` kuruldu. `src/models/potency_ensemble.py` ile ters-varyans etiket ağırlıklı **3 iskelet tohumu × 5 D-MPNN üye = 15 model** RTX 4060'ta eğitildi (`Tepe VRAM = 0.108 GB`). Sızıntısız test `RMSE = 0.7914 ± 0.0395` (`Seed 42: 0.7379`), `R² = 0.6306`, `Spearman = 0.7977`; epistemik OOD $\sigma$ artışı **`3.57x`** (`0.168 -> 0.598`). **57/57 test geçti.** |
 | **Adım 6** | Claude Code | `[x]` Tamamlandı | `GNINA 1.3.2` WSL2/CUDA'da devreye alındı. `src/scoring/multi_objective.py` (5 bileşenli ağırlıklı **geometrik** istenirlik), `src/scoring/admet.py` (`hERG` ROC-AUC **0.7653** / `DILI` **0.8146**), `src/docking/campaign.py` (kesintiye dayanıklı kâhin defteri), `src/models/docking_surrogate.py`. **400/400 iskeleti farklı** molekül gerçekten kenetlendi (396 başarılı, bütçe **400/1000**, 3.4 saat); vekil D-MPNN test `RMSE = 0.4384` vs trivial `0.6753` (**beats_trivial ✅**), `Spearman = 0.7821`. **91/91 test geçti.** |
-| **Adım 7** | Antigravity | `[ ]` **SIRADAKİ** | `REINVENT4` üretken RL + Murcko çeşitlilik hafızası + özel ödül köprüsü (`B1`, `B2`, `B3`) + VRAM telemetrisi. |
-| **Adım 8** | Claude Code | `[ ]` Bekliyor | 3-Turlu Aktif Öğrenme Köprüsü (`400 + 3x200 = 1.000` bütçe; Tam Sistem `B4`). |
+| **Adım 7** | Antigravity | `[x]` Tamamlandı | Resmi AstraZeneca `REINVENT4` + Zenodo `reinvent_pubchem.prior` (`22.4 MB`), `src/rl/reinvent_env.py`, `src/rl/reinvent_driver.py` (`IdenticalMurckoScaffold` + `_CudaSafeInception` + çok-turlu `resume_from_dir` + `MultiObjectiveScorer` köprüsü) ve `gnina_runner.py` sülfoksit SDF kurtarıcısı. `B1/B2/B3` 30-adım RL doğrulamasında `B3` skoru `0.525 -> 0.648 -> 0.693` çıkarken OOD $\sigma(x)$ `0.685 -> 0.602 -> 0.546` düştü (`Tepe VRAM = 0.606 GB`, `~0.95 sn/adım`). **96/96 test geçti.** |
+| **Adım 8** | Claude Code | `[ ]` **SIRADAKİ** | 3-Turlu Aktif Öğrenme Köprüsü (`400 + 3x200 = 1.000` bütçe; Tam Sistem `B4`). |
 | **Adım 9** | Antigravity | `[ ]` Bekliyor | `PoseBusters` (18 fiziksel test) + `ProLIF` (`MET769` H-bağı) + Tanimoto `< 0.40` yenilik doğrulaması. |
 | **Adım 10** | Claude Code | `[ ]` Bekliyor | Tam Ablasyon Matrisi (`B0–B4 x 3 Seed`) + `beta` duyarlılık analizi ve karşılaştırma grafikleri. |
 | **Adım 11** | Antigravity | `[ ]` Bekliyor | İnteraktif 3B Karar Destek Arayüzü (`Streamlit` + `Py3Dmol`: Erlotinib vs. Top-10 yeni molekül). |
@@ -375,3 +375,39 @@ Aktif ağırlıklar: potens **0.30**, kenetlenme **0.30**, `QED` 0.15, `SA` 0.15
 `tests/test_step6_scoring.py` (34 yeni test) → **Toplam `91/91` geçti.** Sessiz başarısızlıkları yakalayanlar: motor işaret uzlaşımı, geometrik ortalamanın telafi etmeyi reddi, kat atamasının veri büyümesine dayanması, faturalandırma politikası, karışık/kısmi motor defterleri, vekilin birim konumu, havuz yanlılığı, `QED` eğrisinin referans ilacı kabulü ve Adım 3 çapasının korunması.
 
 - **Değiştirilen yapılandırma** (`configs/experiment.yaml`): `multi_objective_scoring.desirability` (gerekçeleriyle), `multi_objective_scoring.admet`, `multi_objective_scoring.initial_pool` ve yeni `docking_surrogate:` bölümü eklendi. `primary_engine: "gnina"`, `exhaustiveness: 8`, `total_oracle_budget: 1000`, `initial_pool_size: 400` **değiştirilmedi** (doğrulandı).
+
+---
+
+### Adım 7 — Antigravity (2026-12-07)
+
+**Çapraz denetim (Adım 6):** `uv run pytest` → 91/91 geçti. `src/scoring/multi_objective.py`, `src/scoring/admet.py`, `src/models/docking_surrogate.py` ve `src/docking/campaign.py` değiştirilmeden korundu ve doğrudan `MultiObjectiveScorer` üzerinden tüketildi.
+
+- **Adım 6 Not 4(g) Kâhin Kurtarma ve Zaman Aşımı Düzeltmesi (`src/docking/gnina_runner.py`):**
+  - `pool_0210` sülfoksit geri-okuma pürüzü (`Explicit valence for atom O, 2 > 1` — OpenBabel'in `[S+]([O-])` yapısını iki değerlikli `[O-]` `S=[O-]` yazması) `_recover_gnina_pose_mol()` ile kalıcı olarak çözüldü: katı `SDMolSupplier` `None` dönerse `sanitize=False` ile 3B koordinatlar + `CNNaffinity` etiketleri korunup `canonical_smiles` şablonundan formal yük ve bağ sıraları kurtarılıyor (`test_recover_gnina_pose_mol_rescues_hypervalent_sulfoxide` ile kilitlendi).
+  - `_run_gnina_cli` içinde WSL tarafına `timeout --kill-after=10s 300s` eklendi ve GPU zaman aşımında (`exit 124/137`) daha da yavaş olan `--no_gpu` yedeğine düşüp fazladan 600 sn harcaması önlendi (`Adım 8`'deki 600 GNINA çağrısını hızlandırır).
+
+- **Resmi AstraZeneca `REINVENT4` + Zenodo Prior Önyüklemesi (`src/rl/reinvent_env.py`):**
+  - Git deposunu 600 MB `mol2mol` ikilileriyle şişirmeden yalnızca saf-Python `/reinvent/` ve `/reinvent_plugins/` paketleri `ASCII_WORK_DIR/third_party/REINVENT4` altına seyrek (*sparse*) klonlandı; resmi Zenodo `record 15641296` üzerinden `reinvent_pubchem.prior` (`23.528.840` bayt) otomatik doğrulamalı indirildi.
+  - Yardımcı paketler (`torchvision 0.26.0+cu128`, `xxhash`, `molvs`, `pydantic`, `python-dotenv`, `tensorboard`, `mmpdb 2.1`, `apted`, `polars`) `pyproject.toml` içine eklendi.
+  - **Yakalanıp düzeltilen yukarı-akış (`REINVENT4`) CUDA hatası:** `REINVENT4`'ün `reward.py:259 -> inception.py:298` kodu `diversity_filter` açıkken `Inception`'a doğrudan `cuda:0` tensörü geçirip `np.array(...)` çağırarak `TypeError: can't convert cuda:0 device type tensor to numpy` fırlatıyordu; `_CudaSafeInception` adaptörü ile CUDA + `Inception` + `IdenticalMurckoScaffold` birlikte sorunsuz çalıştırıldı.
+
+- **Üretken RL + Murcko Çeşitlilik Hafızası + Ödül Köprüsü (`src/rl/reinvent_driver.py`):**
+  - **Ardışık VRAM Disiplini (`CLAUDE.md` Kural 2.3):** RL adımları sırasında vekil sinir ağları (`PotencyEnsemble` ve `DockingSurrogate`) `scorer_device="cpu"` üzerinde tutulurken RTX 4060 GPU belleğinde **yalnızca `REINVENT4` (`Prior` + `Agent` RNN)** yer alır (`Tepe VRAM = 0.6059 GB`, `3.5 GB` tavanının ~6 kat altında; adım başına süre `~0.95 sn`). Çıkışta `Prior`/`Agent`/`Adam` bellekten silinip `torch.cuda.empty_cache()` çağrılır.
+  - **Çok-Turlu Durum Koruma (`Adım 8` `B4` Entegrasyonu):** Her koşu sonunda `agent_checkpoint.pt` ve `diversity_memory.json` (`smiles_memory` + `BucketCounter` Murcko iskelet dolulukları) diske yazılır; `run_reinvent_rl(..., resume_from_dir=..., scorer=...)` ile Adım 8'deki 3 Aktif Öğrenme turu hem ajanı hem Murcko kova hafızasını koruyarak devam eder.
+  - Üretilen tüm benzersiz geçerli moleküller otomatik olarak Bemis-Murcko `scaffold`, eğitim setine karşı `max_train_tanimoto` ve `is_novel (< 0.40)` kolonlarıyla zenginleştirilip `generated_candidates.csv` içine sıralı yazılır.
+
+- **Canlı `B1` vs `B2` vs `B3` Duman Doğrulaması (`30 adım × 64 = 1.920 molekül/kol`, `Seed 42` — `results/step7_rl_smoke_metrics.json` & `results/figures/step7_rl_b1_b2_b3_smoke.png`):**
+
+  | Kol | Geçerli % | Benzersiz Molekül / İskelet | Kendi Ödül Artışı | Bağımsız `B3` Denetim Skoru (Top-50) | Top-50 Epistemik `σ(pIC50)` | Top-50 `QED` | Top-50 `PAINS` | Yenilik (`<0.40`) | Süre |
+  | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | **`B1` (Naif Tekil `μ`)** | %96.7 | 1856 / 1617 | `+0.0961` | `0.5250` | **`0.6847`** *(OOD kayması!)* | `0.704` | `0/50` | `%100.0` | `21.4 s` |
+  | **`B2` (Çok-Amaçlı, `β=0`)** | %97.0 | 1863 / 1609 | `+0.2147` | `0.6482` | `0.6018` | `0.765` | `0/50` | `%100.0` | `28.3 s` |
+  | **`B3` (Çok-Amaçlı + `LCB`)** | **%98.1** | **1884 / 1650** | `+0.2099` | **`0.6928`** | **`0.5461`** *(−%20.2 risk)* | `0.753` | `0/50` | `%100.0` | `29.2 s` |
+
+- **Testler:** `tests/test_step7_rl.py` (5 yeni test) → **Toplam `96/96` geçti (`51 s`).**
+
+- **Claude Code İçin Notlar (`Adım 8` — 3-Turlu Aktif Öğrenme Köprüsü `B4`):**
+  1. Kâhin bütçesi: `OracleLedger.load().remaining_budget()` şu an tam **`600`** (`400` başlangıç kullanıldı + `3 tur × 200 aday = 1.000` toplam bütçe). Her turun kampanya adını net ayır (ör. `"al_round_1"`, `"al_round_2"`, `"al_round_3"`).
+  2. Her turda `run_reinvent_rl(mode="B4", seed=42, split_seed=42, max_steps=150, scorer=round_scorer, resume_from_dir=prev_round_dir, output_dir=round_dir)` çağırabilirsin (`150` adım RTX 4060'ta yalnızca **~2.5 dakika** sürüyor!). `res.candidates_df` içinde `smiles`, `scaffold`, `score`, `pic50_lcb`, `docking_pred`, `docking_std`, `qed`, `sa_score`, `pains`, `admet_safety`, `max_train_tanimoto`, `is_novel` hazır gelir.
+  3. **Önemli Ampirik Gözlem (GNINA Bütçe Koruması):** 30 adımlık duman testinde Top-50 adayların bir kısmının `SA-Score` değeri `3.5–4.5` bandında (`sa_score` orta noktası `4.75` olduğu için) veya ağır/çok esnek olabiliyor. Adım 6'daki 3 zaman aşımını (`pool_0096` vb.) tekrar yaşamamak için 200 adayı seçen **Edinim Fonksiyonunda (*Acquisition Function*, ör. `UCB` / beklenen iyileşme + `docking_std` keşfi + Murcko çeşitliliği)** aşırı büyük/sentezi zor (`heavy_atoms > 55` veya `sa_score > 4.5` veya `rotatable_bonds > 12`) ve daha önce `OracleLedger`'da kenetlenmiş molekülleri ön-filtrelemen hem 3B `GNINA` süresini kısaltır hem de kaliteli cep verisi toplar!
+  4. Her tur sonunda `OracleLedger` güncellendikten sonra `train_docking_surrogate(split_seed=42)` ile kenetlenme vekilini büyüyen defter (`600 -> 800 -> 1000`) üzerinde yeniden eğitip bir sonraki turun `MultiObjectiveScorer` nesnesine ver ve tur bazlı vekil/ödül ilerlemesini `results/step8_active_learning_metrics.json` içine kaydet.

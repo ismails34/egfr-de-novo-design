@@ -440,6 +440,54 @@ def _run_vina_cli(
         raise RuntimeError(f"AutoDock Vina failed (exit {res.returncode}): {res.stderr.strip()}")
 
 
+def _recover_gnina_pose_mol(
+    raw_sdf_path: Path,
+    canonical_smiles: str,
+) -> list[Chem.Mol]:
+    """Read GNINA output SDF poses, rescuing zwitterionic sulfoxides/N-oxides.
+
+    OpenBabel inside GNINA sometimes writes `[S+]([O-])` or `[N+]([O-])=O` as
+    hypervalent neutral `S=O` / `N(=O)=O`, causing RDKit's strict default
+    sanitization (`SDMolSupplier(sanitize=True)`) to return `None` (`pool_0210`
+    in Step 6). When strict parsing returns `None` for a pose record, we fall
+    back to `sanitize=False`, preserve all GNINA SDF score tags and 3D heavy-atom
+    coordinates, and restore formal charges / bond orders from `canonical_smiles`.
+    """
+    strict_suppl = Chem.SDMolSupplier(str(raw_sdf_path), sanitize=True, removeHs=False)
+    lazy_suppl: Chem.SDMolSupplier | None = None
+    template = Chem.MolFromSmiles(canonical_smiles)
+
+    poses: list[Chem.Mol] = []
+    for idx in range(len(strict_suppl)):
+        m = strict_suppl[idx]
+        if m is not None:
+            poses.append(m)
+            continue
+
+        if lazy_suppl is None:
+            lazy_suppl = Chem.SDMolSupplier(str(raw_sdf_path), sanitize=False, removeHs=False)
+        raw_m = lazy_suppl[idx]
+        if raw_m is None or template is None:
+            continue
+        saved_props = {k: raw_m.GetProp(k) for k in raw_m.GetPropNames()}
+        try:
+            heavy = Chem.RemoveHs(raw_m, sanitize=False)
+            if heavy.GetNumAtoms() != template.GetNumAtoms():
+                continue
+            for atom in heavy.GetAtoms():
+                atom.SetFormalCharge(0)
+                atom.SetNoImplicit(False)
+                atom.SetNumExplicitHs(0)
+            rescued = AllChem.AssignBondOrdersFromTemplate(template, heavy)
+            Chem.SanitizeMol(rescued)
+            for k, v in saved_props.items():
+                rescued.SetProp(str(k), str(v))
+            poses.append(rescued)
+        except Exception:  # noqa: BLE001
+            continue
+    return poses
+
+
 def _run_gnina_cli(
     engine_info: EngineInfo,
     receptor_pdb: Path,
@@ -492,17 +540,32 @@ def _run_gnina_cli(
         full = base_args + extra
         if engine_info.mode == "wsl2":
             quoted = " ".join(f'"{a}"' for a in full)
+            # Use Linux `timeout` inside WSL so timed-out gnina child processes
+            # are reaped immediately instead of hanging WSL pipes.
             return subprocess.run(
-                ["wsl", "-e", "bash", "-lc", quoted],
+                ["wsl", "-e", "bash", "-lc", f"timeout --kill-after=10s 300s {quoted}"],
                 capture_output=True,
                 text=True,
-                timeout=600,
+                encoding="utf-8",
+                errors="replace",
+                timeout=330,
             )
-        return subprocess.run(full, capture_output=True, text=True, timeout=600)
+        return subprocess.run(
+            full,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=330,
+        )
 
     res = _invoke([])
     if res.returncode != 0:
-        # Risk 1 mitigation: automatic --no_gpu retry if WSL2 CUDA/cuDNN fails
+        # Exit code 124/137 from Linux `timeout` means conformational search timed
+        # out on a huge flexible molecule; retrying slower `--no_gpu` would only
+        # waste another 300 s, so only fall back to `--no_gpu` on non-timeout errors.
+        if res.returncode in (124, 137):
+            raise RuntimeError(f"GNINA GPU run timed out after 300s (exit {res.returncode})")
         res_cpu = _invoke(["--no_gpu"])
         if res_cpu.returncode != 0:
             raise RuntimeError(
@@ -595,10 +658,8 @@ def dock_smiles(
                 cnn_scoring=str(dock_cfg.get("cnn_scoring", "rescore")),
                 seed=run_seed,
             )
-            supplier = Chem.SDMolSupplier(str(raw_gnina_sdf), removeHs=False)
-            for idx, m in enumerate(supplier):
-                if m is None:
-                    continue
+            recovered_mols = _recover_gnina_pose_mol(raw_gnina_sdf, canonical_smiles)
+            for idx, m in enumerate(recovered_mols):
                 aff = float(m.GetProp("minimizedAffinity")) if m.HasProp("minimizedAffinity") else 0.0
                 cnn_s = float(m.GetProp("CNNscore")) if m.HasProp("CNNscore") else None
                 cnn_a = float(m.GetProp("CNNaffinity")) if m.HasProp("CNNaffinity") else None
