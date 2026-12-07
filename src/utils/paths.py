@@ -84,3 +84,33 @@ def to_wsl_path(path: Path | str) -> str:
         rest = match.group(2)
         return f"/mnt/{drive}/{rest}"
     return raw
+
+
+def ensure_ascii_rdkit_datadir() -> Path:
+    """Mirror `rdkit/Data` into `ASCII_WORK_DIR/rdbase/Data` and repoint `RDConfig.RDDataDir`.
+
+    Required before importing libraries such as `posebusters` whose import-time
+    initialisation invokes RDKit C++ `BuildFeatureFactory` on `BaseFeatures.fdef`,
+    which throws `OSError` when `.venv` resides under a Unicode Windows path.
+    """
+    import rdkit
+    from rdkit import RDConfig
+
+    current = Path(RDConfig.RDDataDir)
+    if is_pure_ascii_no_space(current) and (current / "BaseFeatures.fdef").exists():
+        os.environ.setdefault("RDBASE", str(current.parent))
+        return current
+
+    src_data = Path(rdkit.__file__).resolve().parent / "Data"
+    if not src_data.exists():
+        raise FileNotFoundError(f"RDKit Data directory not found at {src_data}")
+
+    ascii_rdbase = ensure_ascii_dir("rdbase")
+    ascii_data = ensure_ascii_dir("rdbase/Data")
+    if not (ascii_data / "BaseFeatures.fdef").exists():
+        shutil.copytree(src_data, ascii_data, dirs_exist_ok=True)
+
+    os.environ["RDBASE"] = str(ascii_rdbase)
+    RDConfig.RDDataDir = str(ascii_data)
+    return ascii_data
+

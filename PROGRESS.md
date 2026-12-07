@@ -1,6 +1,6 @@
 # Proje İlerleme ve Devir Teslim Tablosu (`PROGRESS.md`)
 
-**Güncel Durum:** `Adım 8` tamamlandı -> **Sıradaki: `Adım 9` (Antigravity)**
+**Güncel Durum:** `Adım 9` tamamlandı -> **Sıradaki: `Adım 10` (Claude Code)**
 
 | Adım | Sorumlu | Durum | Özet / Çıktılar |
 | :--- | :--- | :--- | :--- |
@@ -12,8 +12,8 @@
 | **Adım 6** | Claude Code | `[x]` Tamamlandı | `GNINA 1.3.2` WSL2/CUDA'da devreye alındı. `src/scoring/multi_objective.py` (5 bileşenli ağırlıklı **geometrik** istenirlik), `src/scoring/admet.py` (`hERG` ROC-AUC **0.7653** / `DILI` **0.8146**), `src/docking/campaign.py` (kesintiye dayanıklı kâhin defteri), `src/models/docking_surrogate.py`. **400/400 iskeleti farklı** molekül gerçekten kenetlendi (396 başarılı, bütçe **400/1000**, 3.4 saat); vekil D-MPNN test `RMSE = 0.4384` vs trivial `0.6753` (**beats_trivial ✅**), `Spearman = 0.7821`. **91/91 test geçti.** |
 | **Adım 7** | Antigravity | `[x]` Tamamlandı | Resmi AstraZeneca `REINVENT4` + Zenodo `reinvent_pubchem.prior` (`22.4 MB`), `src/rl/reinvent_env.py`, `src/rl/reinvent_driver.py` (`IdenticalMurckoScaffold` + `_CudaSafeInception` + çok-turlu `resume_from_dir` + `MultiObjectiveScorer` köprüsü) ve `gnina_runner.py` sülfoksit SDF kurtarıcısı. `B1/B2/B3` 30-adım RL doğrulamasında `B3` skoru `0.525 -> 0.648 -> 0.693` çıkarken OOD $\sigma(x)$ `0.685 -> 0.602 -> 0.546` düştü (`Tepe VRAM = 0.606 GB`, `~0.95 sn/adım`). **96/96 test geçti.** |
 | **Adım 8** | Claude Code | `[x]` Tamamlandı | `src/active_learning/al_loop.py` (3 turlu `B4` köprüsü), `src/active_learning/plot_step8.py`, `configs/experiment.yaml::active_learning` bloğu. Kâhin bütçesi **tam `1.000/1.000`** harcandı (`400` başlangıç + `3x200`), kalan **`0`**, yapısal kopya **`0`**, toplam **`2 sa 3 dk`**. Vekil tahmini ile gerçek `GNINA` arasındaki iyimserlik farkı `-2.99 -> -1.68 -> -0.74`; gerçek `CNNaffinity` `5.904 -> 7.081 -> 7.523`; menteşe H-bağı `%7.0 -> %99.5 -> %98.0`. Vekil test `RMSE` `0.4319 -> 0.3765 -> 0.3497` (`R² 0.821 -> 0.839`). **121/121 test geçti.** |
-| **Adım 9** | Antigravity | `[ ]` **SIRADAKİ** | `PoseBusters` (18 fiziksel test) + `ProLIF` (`MET769` H-bağı) + Tanimoto `< 0.40` yenilik doğrulaması. |
-| **Adım 10** | Claude Code | `[ ]` Bekliyor | Tam Ablasyon Matrisi (`B0–B4 x 3 Seed`) + `beta` duyarlılık analizi ve karşılaştırma grafikleri. |
+| **Adım 9** | Antigravity | `[x]` Tamamlandı | `PoseBusters 0.6.5` + `ProLIF 2.2.3` kuruldu; `src/validation/` ile **999 adet 3B kompleks** (`0` yeni kâhin çağrısı, bütçe `1000/1000` kilitli) denetlendi. `B4` pozlarının **`%97.0`**'si (`582/600`) tüm `PoseBusters` fiziksel testlerini geçti (`%0` sterik protein çarpışması; 18 başarısızlık gergin köprülü halka iç enerjisi). `ProLIF` yönlü `MET769.A` H-bağı: `%2.5` (Tur 1) -> **`%96.0`** (Tur 2) -> **`%80.5`** (Tur 3); `%100` yenilik (`Tanimoto ~0.19 < 0.40`). `CNN` vs `Vina` ayrışması nicel olarak çözüldü (`r(CNN, nitril)=+0.604`, `r(Vina, arka-cep)=-0.398`; `200` Murcko iskeletin `73` Butina kümesine daralması). **351** tam doğrulanmış özgün aday (**68**'i `Vina <= -6.5 kcal/mol` fizik-tutarlı) ve kemotipçe çeşitli **Top-10** 3B poz SDF (`data/structures/top10_validated_poses/`) üretildi. **128/128 test geçti.** |
+| **Adım 10** | Claude Code | `[ ]` **SIRADAKİ** | Tam Ablasyon Matrisi (`B0–B4 x 3 Seed`) + `beta` duyarlılık analizi ve karşılaştırma grafikleri. |
 | **Adım 11** | Antigravity | `[ ]` Bekliyor | İnteraktif 3B Karar Destek Arayüzü (`Streamlit` + `Py3Dmol`: Erlotinib vs. Top-10 yeni molekül). |
 | **Adım 12** | Claude Code | `[ ]` Bekliyor | Bağımsız tekrarlanabilirlik denetimi, istatistiksel özet (`mean ± std`), `README.md` ve tez/makale raporu. |
 
@@ -497,3 +497,59 @@ Bariz formülasyon, kenetlenme istenirliğini `d_docking(μ + κσ)` ile değiş
 
 #### 10. Testler
 `tests/test_step8_active_learning.py` → **25 yeni test**. Toplam **121/121 geçti**.
+
+---
+
+### Adım 9 — Antigravity (2026-12-07)
+
+**Çapraz denetim (Adım 8):** `uv run pytest` → **121/121** geçti. `src/active_learning/`, `src/docking/campaign.py`, `results/step8_active_learning_metrics.json` ve `results/step3_redocking_validation.json` korundu. Adım 9 boyunca **sıfır yeni 3B kenetlenme çağrısı** yapıldı (`OracleLedger` tam `1000/1000` faturalanmış, kalan `0` olarak mühürlü kaldı).
+
+#### 1. Kurulan Paketler ve Çözülen Gerçek Altyapı Tuzakları
+- `pyproject.toml` + `uv.lock` içine **`posebusters 0.6.5`** ve **`prolif 2.2.3`** (`+ mdanalysis 2.11.0`) eklendi.
+- **Tuzak 1 — `PoseBusters` import anında Türkçe `.venv` yolunda C++ çökmesi:** `posebusters.modules.sucos` yüklenirken `RDKit` C++ `BuildFeatureFactory(os.path.join(RDConfig.RDDataDir, "BaseFeatures.fdef"))` çağırıyor; `.venv` `C:\Users\VİCTUS\Desktop\ilaç keşfi projesi` altında olduğu için `OSError: could not be opened` fırlatıyordu ve Windows `spawn` alt süreçlerinde `RDConfig.RDDataDir` tekrar sıfırlanıyordu. Çözüm: `src/utils/paths.py` içine `ensure_ascii_rdkit_datadir()` eklendi (`rdkit/Data` dizinini `ASCII_WORK_DIR/rdbase/Data` altına yansıtır ve her işçi sürecin `initializer` kancasında `posebusters` import edilmeden önce çalıştırılır).
+- **Tuzak 2 — `ProLIF` `fp.to_dataframe()` seviye-0 kalıntı adı uyumsuzluğu:** Kristal `AQ4` ile kenetlenmiş `UNL1` ligandları farklı 0. seviye sütun adları ürettiği için naif sütun hizalaması Erlotinib 3B etkileşim parmak izi (`IFP`) benzerliğini sessizce sıfırlıyordu. `_prepare_pose_for_prolif()` içinde monomer bilgisi temizlenip `(protein_residue, interaction)` düzeyinde birleştirilerek kristal `AQ4` öz-benzerliği tam `1.0000` olarak doğrulandı.
+- **Tuzak 3 — `PoseBusters` `energy_ratio` iş parçacığı çekişmesi ve `NaN` sızıntısı:** `energy_ratio` varsayılan `num_threads=0` ile her işçide 16 C++ iş parçacığı açıyordu (`num_threads=1` ile sabitlendi) ve konformer gömümü başarısız olan aşırı gergin köprülü bisiklobütan/propellan türevlerinde `NaN` döndürüyordu. `MANDATORY_NON_NA_PB_CHECKS` içine `internal_energy` dahil edilerek bu 18 gergin molekülün sessizce geçmesi engellendi; ayrıca `ASCII_WORK_DIR/step9_validation/posebusters_cache.jsonl` ile kesintiye dayanıklı önbellek kuruldu.
+
+#### 2. Üretilen / Değiştirilen Dosyalar
+- `src/utils/paths.py` — `ensure_ascii_rdkit_datadir()` eklendi.
+- `src/validation/pose_and_interactions.py` — `PoseBusters` (`config="dock"`), `ProLIF` (`MET769.A` yönlü H-bağı + alt-cep profili + kristal Erlotinib 3B IFP Tanimoto), Morgan yenilik (`< 0.40`), **Genel (`Generic`) Murcko** + **Butina kümeleme (`d <= 0.40`)** + nitril motif sayacı ve ödül istismarı denetçisi.
+- `src/validation/plot_step9.py` — metrik JSON ve CSV tablolarından beslenen 6 panelli yayın grafiği.
+- `src/validation/__init__.py` — tembel (`lazy`) kamusal API dışa aktarımı.
+- `results/step9_validation_metrics.json`, `results/step9_validation_all_poses.csv` (`999` kompleks), `results/step9_validated_top100.csv`, `results/step9_validated_top10.csv`.
+- `results/figures/step9_physical_biological_validation.png` — 6 panelli doğrulama görseli.
+- `data/structures/top10_validated_poses/rank_01_*.sdf .. rank_10_*.sdf` — Adım 11 (`Py3Dmol` 3B arayüzü) için açıklamalı tek-poz 3B SDF dosyaları.
+- `tests/test_step9_validation.py` — pozitif + sentetik negatif kontroller (sterik çarpışma, kopuk bağ uzunluğu, cep-dışı öteleme, Butina motif çökmesi, bütçe kilidi) dahil **7 yeni test**.
+
+#### 3. 999 Komplekslik Ampirik Denetim Sonuçları (Adım 8 Uyarısının Nicel Çözümü)
+
+| Kampanya / Grup | `n` | `PoseBusters` Tam Geçiş | `ProLIF` Yönlü `MET769.A` H-Bağı | İkisi Birlikte (3B Geçerli) | Yenilik (`<0.40`) | Murcko / Generic / **Butina** | Ort. Ağır Atom | Mod #1 `CNNaff` | Mod #1 `Vina` (En İyi) | Ödül İstismarı (`pIC50>8 & Vina>-6.5`) |
+| :--- | ---: | ---: | ---: | ---: | ---: | :---: | ---: | ---: | ---: | ---: |
+| **Kristal Erlotinib (`AQ4`)** | 1 | **%100.0** (22/22) | **Evet** (`Acceptor`, IFP=1.00) | **%100.0** | Eğitimde | 1 / 1 / 1 | 29.0 | — | — | — |
+| **GNINA Redock Erlotinib** | 1 | **%100.0** (22/22) | **Evet** (`Acceptor`, IFP=0.60) | **%100.0** | Eğitimde | 1 / 1 / 1 | 29.0 | `6.972` | `-7.171` | %0.0 |
+| **`ChEMBL` Havuzu (`B0`)** | 396 | **%98.7** (391) | **%70.7** *(Geometrik %92.4)* | **%69.9** | %0.0 | 392 / 348 / **298** | 35.5 | `7.658` | `-8.463` (`-9.028`) | **%0.0** |
+| **`AL Round 1` (`B4`)** | 200 | **%95.5** (191) | **%2.5** (5/200) | **%2.5** | %100.0 | 199 / 134 / **88** | 18.9 | `5.712` | `-6.085` (`-6.843`) | %65.5 *(en iyi mod %31.0)* |
+| **`AL Round 2` (`B4`)** | 200 | **%98.5** (197) | **%96.0** (192/200) | **%95.0** | %100.0 | 200 / 82 / **118** | 22.6 | `6.967` | `-6.037` (`-6.396`) | %80.0 *(en iyi mod %58.5)* |
+| **`AL Round 3` (`B4`)** | 200 | **%97.0** (194) | **%80.5** (161/200) | **%78.0** | %100.0 | 200 / 125 / **73** | 24.4 | `7.432` | `-6.089` (`-6.443`) | %81.5 *(en iyi mod %58.0)* |
+| **Top-100 Doğrulanmış** | 100 | **%100.0** | **%100.0** | **%100.0** | **%100.0** | 95 / 70 / **36** | 25.6 | `7.868` | `-6.279` (`-6.526`) | %70.0 *(30'u fizik-tutarlı)* |
+| **Top-10 Fizik-Tutarlı & Çeşitli** | **10** | **%100.0** | **%100.0** (`%90 LYS721`) | **%100.0** | **%100.0** (`0.197`) | **10 / 10 / 8** | **26.8** | **`7.989`** | **`-6.859`** (en iyi `-7.573`) | **%0.0** |
+
+**Temel Bilimsel Teşhisler (Tez Tartışma Bölümü İçin Kritik):**
+1. **3B Pozlar Halüsinasyon veya Çarpışma Değil (`%97.0 PoseBusters`):** Üretilen 600 molekülün **hiçbirinde** (`600/600 = %100`) proteinle sterik çarpışma (`minimum_distance_to_protein`) veya hacim örtüşmesi (`volume_overlap_with_protein`) yok. Elenen 18 molekülün tamamı (`Tur 1`'de 9, `Tur 2`'de 3, `Tur 3`'te 6) aşırı gergin köprülü halkaların `internal_energy` konformasyonel gerilim testine takıldı.
+2. **`ProLIF` Yönlü H-Bağı vs. Ağır Atom Mesafesi:** Tur 3'te gevşek geometrik temas (`<= 3.6 Å`, herhangi bir mod) `%98.0` iken, Mod #1 üzerinde hem mesafe hem `D-H...A` açısını zorlayan `ProLIF` `MET769.A` H-bağı **`%80.5`** (`%73.0 HBAcceptor`, Erlotinib ile aynı yönelim) çıktı. Yani gevşek mesafe ölçütü ~%17.5 oranında açısal olarak zayıf temasları H-bağı sayıyordu; `ProLIF` bunları ayıkladı.
+3. **`CNNaffinity` vs `Vina` Ayrışmasının Mekanizması:** `CNNaffinity` nitril sayısıyla güçlü pozitif korelasyon (**`r = +0.604`**) gösterirken, fiziksel `Vina` enerjisi molekül büyüklüğü (`heavy_atoms`, **`r = -0.304`**) ve **arka hidrofobik cep temas sayısı** (`LYS721/LEU764/THR766/ASP831`, **`r = -0.398`**) ile ölçekleniyor. Üretici `22–24` ağır atomlu kompakt siyano-pirol/pirazol-triazol motifleriyle `CNN` skorunu yükseltti (`7.43`), ancak `35.5` ağır atomlu `ChEMBL` moleküllerinin aksine arka cebi tam doldurmayan küçük ligandlar `Vina` dispersiyon enerjisinde `-6.1 kcal/mol`'de kaldı. Ayrıca `Tur 3`'te `200/200` farklı Murcko iskeleti raporlanırken **Butina kümelemesi (`Tanimoto d <= 0.40`) gerçekte yalnızca `73` kemotip olduğunu** (en büyük küme tek başına `49/200 = %24.5`) ortaya koydu.
+4. **Çok-Kapılı Aşama 5 Filtresinin Değeri:** `PoseBusters (22/22)` + `ProLIF MET769.A` + `Yenilik (< 0.40)` + `PAINS-free` kapılarından **351** özgün aday geçti; buna fiziksel `Vina <= -6.5 kcal/mol` tutarlılık şartı ve Butina kemotip çeşitlendirmesi eklendiğinde **68** fizik-tutarlı aday ve Erlotinib'i hem `3D CNNaffinity` (`7.989` vs `6.972`), hem `pIC50 LCB` (`8.888` vs `8.002`), hem `QED` (`0.666` vs `0.418`) eksenlerinde geçip fiziksel `Vina` enerjisinde (`-6.859`, Rank #5 `al3_0175_6e6334a1` için **`-7.573 kcal/mol`**, 3 arka-cep teması ve `0.60` Erlotinib 3B IFP benzerliği) yakalayan **Top-10 özgün aday** elde edildi.
+
+#### 4. Testler
+`tests/test_step9_validation.py` → **7 yeni test**. Toplam **`128/128` geçti (`73 s`)**.
+
+#### 5. Claude Code İçin Notlar (`Adım 10` — Tam Ablasyon Matrisi `B0–B4 x 3 Seed` + `beta` Duyarlılık Analizi)
+1. **Yeniden Kullanılabilir Doğrulama API'si (`src/validation`):**
+   - 2B yenilik, genel Murcko, Butina kümeleme ve `IntDiv1`: `from src.validation import compute_novelty_and_chemotypes, compute_internal_diversity`.
+   - 3B kenetlenmiş pozlar için fiziksel + biyolojik denetim: `load_pose_record()`, `evaluate_posebusters(pose_mols, cache_path=...)` (önbellekli!), `evaluate_prolif_interactions(pose_mols, config=cfg)` ve kampanya özeti `summarize_validated_subset(df, config=cfg)`.
+2. **Kâhin Defteri Koruması (`data/processed/docking_oracle_calls.jsonl`):**
+   - `test_step8_active_learning.py` ve `tests/test_step9_validation.py`, kanonik `Seed 42` defterinin (`data/processed/docking_oracle_calls.jsonl`) tam **`1000/1000`** faturalanmış çağrıda kapalı olduğunu doğrular. **Bu dosyaya ekleme yapma veya üzerine yazma!**
+   - `CLAUDE.md` Kural 2.4 uyarınca `N = 1.000` bütçesi **koşu başınadır**:
+     - `B1`, `B2` ve `B3` (`3 tohum: 42, 1337, 2026`) + `beta in {0.0, 0.5, 1.0, 2.0}` duyarlılık koşuları eğitim sırasında aktif öğrenme yapmaz (`0` ek RL-içi 3B kenetlenme; `B1` yalnızca tekil potens, `B2`/`B3` statik vekil kullanır; `150` RL adımı koşu başına yalnızca `~2.2 dk` sürer!).
+     - Ablasyon tablosunda `B1`, `B2`, `B3` kollarının gerçek 3B yapısal kalitesini (`GNINA Vina/CNNaffinity`, `PoseBusters`, `ProLIF MET769.A` ve *Reward Hacking* oranı) ölçmek için her kolun ürettiği **Top-K** adayları (ve gerekirse `Seed 1337 / 2026` koşularını) **ayrı, koşuya özel JSONL defterleriyle (`ledger_path=...`)** kenetleyip `src.validation` üzerinden birebir aynı metriklerle denetleyebilirsin; koşu süresi / bütçe planını deney tasarımında şeffafça raporla.
+3. **Adım 3 ve Adım 9 Çapalarının Korunması:**
+   - `results/step3_redocking_validation.json`, `results/step9_validation_metrics.json`, `results/step9_validated_top10.csv` ve `data/structures/top10_validated_poses/*.sdf` dosyaları Adım 11 (`Streamlit + Py3Dmol` 3B arayüzü) tarafından doğrudan okunacaktır; kendi ablasyon çıktılarını `results/step10_*` ve `results/figures/step10_*` olarak kaydet.

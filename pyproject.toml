@@ -33,6 +33,8 @@ dependencies = [
     "mmpdb>=2.1,<3",
     "apted>=1.0.3",
     "polars>=2.2.0",
+    "posebusters>=0.6.5",
+    "prolif>=2.2.3",
 ]
 
 [dependency-groups]
