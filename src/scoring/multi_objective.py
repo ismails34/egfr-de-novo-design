@@ -421,6 +421,25 @@ class MultiObjectiveScorer:
         out["mode"] = self.mode.name
         return out
 
+    def aggregate_desirabilities(
+        self,
+        desirabilities: dict[str, np.ndarray],
+        pains_factor: np.ndarray | None = None,
+    ) -> np.ndarray:
+        """Combine already-computed desirabilities with the live weights.
+
+        Exposed for Step 8's acquisition function, which needs the reward
+        recomputed with an OPTIMISTIC docking term (`mu + kappa*sigma`) in place
+        of the mean. Routing that through the same aggregation the reward itself
+        uses is the point: a second implementation could silently drift from the
+        weighted-geometric contract that makes every objective necessary.
+        """
+        weights = self.active_weights()
+        score = self._aggregate(desirabilities, weights)
+        if pains_factor is not None:
+            score = score * np.asarray(pains_factor, dtype=np.float64)
+        return score
+
     def _pains_factor(self, pains: np.ndarray) -> np.ndarray:
         penalty = float(self.config["multi_objective_scoring"]["pains_penalty"])
         return np.where(pains.astype(bool), max(0.0, 1.0 - penalty), 1.0)

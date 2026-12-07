@@ -1,6 +1,6 @@
 # Proje İlerleme ve Devir Teslim Tablosu (`PROGRESS.md`)
 
-**Güncel Durum:** `Adım 7` tamamlandı -> **Sıradaki: `Adım 8` (Claude Code)**
+**Güncel Durum:** `Adım 8` tamamlandı -> **Sıradaki: `Adım 9` (Antigravity)**
 
 | Adım | Sorumlu | Durum | Özet / Çıktılar |
 | :--- | :--- | :--- | :--- |
@@ -11,8 +11,8 @@
 | **Adım 5** | Antigravity | `[x]` Tamamlandı | `PyTorch 2.11+cu128` + `Chemprop 2.3.1` kuruldu. `src/models/potency_ensemble.py` ile ters-varyans etiket ağırlıklı **3 iskelet tohumu × 5 D-MPNN üye = 15 model** RTX 4060'ta eğitildi (`Tepe VRAM = 0.108 GB`). Sızıntısız test `RMSE = 0.7914 ± 0.0395` (`Seed 42: 0.7379`), `R² = 0.6306`, `Spearman = 0.7977`; epistemik OOD $\sigma$ artışı **`3.57x`** (`0.168 -> 0.598`). **57/57 test geçti.** |
 | **Adım 6** | Claude Code | `[x]` Tamamlandı | `GNINA 1.3.2` WSL2/CUDA'da devreye alındı. `src/scoring/multi_objective.py` (5 bileşenli ağırlıklı **geometrik** istenirlik), `src/scoring/admet.py` (`hERG` ROC-AUC **0.7653** / `DILI` **0.8146**), `src/docking/campaign.py` (kesintiye dayanıklı kâhin defteri), `src/models/docking_surrogate.py`. **400/400 iskeleti farklı** molekül gerçekten kenetlendi (396 başarılı, bütçe **400/1000**, 3.4 saat); vekil D-MPNN test `RMSE = 0.4384` vs trivial `0.6753` (**beats_trivial ✅**), `Spearman = 0.7821`. **91/91 test geçti.** |
 | **Adım 7** | Antigravity | `[x]` Tamamlandı | Resmi AstraZeneca `REINVENT4` + Zenodo `reinvent_pubchem.prior` (`22.4 MB`), `src/rl/reinvent_env.py`, `src/rl/reinvent_driver.py` (`IdenticalMurckoScaffold` + `_CudaSafeInception` + çok-turlu `resume_from_dir` + `MultiObjectiveScorer` köprüsü) ve `gnina_runner.py` sülfoksit SDF kurtarıcısı. `B1/B2/B3` 30-adım RL doğrulamasında `B3` skoru `0.525 -> 0.648 -> 0.693` çıkarken OOD $\sigma(x)$ `0.685 -> 0.602 -> 0.546` düştü (`Tepe VRAM = 0.606 GB`, `~0.95 sn/adım`). **96/96 test geçti.** |
-| **Adım 8** | Claude Code | `[ ]` **SIRADAKİ** | 3-Turlu Aktif Öğrenme Köprüsü (`400 + 3x200 = 1.000` bütçe; Tam Sistem `B4`). |
-| **Adım 9** | Antigravity | `[ ]` Bekliyor | `PoseBusters` (18 fiziksel test) + `ProLIF` (`MET769` H-bağı) + Tanimoto `< 0.40` yenilik doğrulaması. |
+| **Adım 8** | Claude Code | `[x]` Tamamlandı | `src/active_learning/al_loop.py` (3 turlu `B4` köprüsü), `src/active_learning/plot_step8.py`, `configs/experiment.yaml::active_learning` bloğu. Kâhin bütçesi **tam `1.000/1.000`** harcandı (`400` başlangıç + `3x200`), kalan **`0`**, yapısal kopya **`0`**, toplam **`2 sa 3 dk`**. Vekil tahmini ile gerçek `GNINA` arasındaki iyimserlik farkı `-2.99 -> -1.68 -> -0.74`; gerçek `CNNaffinity` `5.904 -> 7.081 -> 7.523`; menteşe H-bağı `%7.0 -> %99.5 -> %98.0`. Vekil test `RMSE` `0.4319 -> 0.3765 -> 0.3497` (`R² 0.821 -> 0.839`). **121/121 test geçti.** |
+| **Adım 9** | Antigravity | `[ ]` **SIRADAKİ** | `PoseBusters` (18 fiziksel test) + `ProLIF` (`MET769` H-bağı) + Tanimoto `< 0.40` yenilik doğrulaması. |
 | **Adım 10** | Claude Code | `[ ]` Bekliyor | Tam Ablasyon Matrisi (`B0–B4 x 3 Seed`) + `beta` duyarlılık analizi ve karşılaştırma grafikleri. |
 | **Adım 11** | Antigravity | `[ ]` Bekliyor | İnteraktif 3B Karar Destek Arayüzü (`Streamlit` + `Py3Dmol`: Erlotinib vs. Top-10 yeni molekül). |
 | **Adım 12** | Claude Code | `[ ]` Bekliyor | Bağımsız tekrarlanabilirlik denetimi, istatistiksel özet (`mean ± std`), `README.md` ve tez/makale raporu. |
@@ -411,3 +411,89 @@ Aktif ağırlıklar: potens **0.30**, kenetlenme **0.30**, `QED` 0.15, `SA` 0.15
   2. Her turda `run_reinvent_rl(mode="B4", seed=42, split_seed=42, max_steps=150, scorer=round_scorer, resume_from_dir=prev_round_dir, output_dir=round_dir)` çağırabilirsin (`150` adım RTX 4060'ta yalnızca **~2.5 dakika** sürüyor!). `res.candidates_df` içinde `smiles`, `scaffold`, `score`, `pic50_lcb`, `docking_pred`, `docking_std`, `qed`, `sa_score`, `pains`, `admet_safety`, `max_train_tanimoto`, `is_novel` hazır gelir.
   3. **Önemli Ampirik Gözlem (GNINA Bütçe Koruması):** 30 adımlık duman testinde Top-50 adayların bir kısmının `SA-Score` değeri `3.5–4.5` bandında (`sa_score` orta noktası `4.75` olduğu için) veya ağır/çok esnek olabiliyor. Adım 6'daki 3 zaman aşımını (`pool_0096` vb.) tekrar yaşamamak için 200 adayı seçen **Edinim Fonksiyonunda (*Acquisition Function*, ör. `UCB` / beklenen iyileşme + `docking_std` keşfi + Murcko çeşitliliği)** aşırı büyük/sentezi zor (`heavy_atoms > 55` veya `sa_score > 4.5` veya `rotatable_bonds > 12`) ve daha önce `OracleLedger`'da kenetlenmiş molekülleri ön-filtrelemen hem 3B `GNINA` süresini kısaltır hem de kaliteli cep verisi toplar!
   4. Her tur sonunda `OracleLedger` güncellendikten sonra `train_docking_surrogate(split_seed=42)` ile kenetlenme vekilini büyüyen defter (`600 -> 800 -> 1000`) üzerinde yeniden eğitip bir sonraki turun `MultiObjectiveScorer` nesnesine ver ve tur bazlı vekil/ödül ilerlemesini `results/step8_active_learning_metrics.json` içine kaydet.
+
+---
+
+### Adım 8 — Claude Code (2026-12-07)
+
+**Çapraz denetim (Adım 7):** `tests/test_step7_rl.py` dahil **96/96** test geçti; `src/rl/reinvent_driver.py` ve `src/rl/reinvent_env.py` **hiç değiştirilmedi**. `gnina_runner.py` içindeki sülfoksit SDF kurtarıcısı diskteki gerçek `pool_0210` çıktısı üzerinde doğrulandı: RDKit öncesinde **0** poz okuyabiliyordu, kurtarıcıyla **9/9** poz okunuyor; etiketler, koordinatlar ve yükler korunuyor. Görünen SMILES farkı yalnızca 3B'den türetilen stereodan (`[C@@H]`, `[S@+]`) kaynaklanıyor — düz SMILES, `C22H22N6O2S` formülü ve `LEXHUXVEEUWSLW` InChI iskeleti birebir aynı.
+
+#### 1. Üretilen dosyalar
+- `src/active_learning/al_loop.py` — 3 turlu aktif öğrenme orkestratörü (`run_active_learning`, `select_acquisition_batch`, `compute_candidate_descriptors`, CLI).
+- `src/active_learning/plot_step8.py` — 6 panelli yayın grafiği; **tüm sayıları** `results/step8_active_learning_metrics.json` ve kâhin defterinden okur.
+- `src/active_learning/__init__.py` — tembel (`lazy`) dışa aktarım.
+- `configs/experiment.yaml` — yeni `active_learning:` bloğu (`kappa`, `max_per_scaffold`, `rl_steps_per_round`, `candidate_filters`, `pose_dir`).
+- `src/scoring/multi_objective.py` — `aggregate_desirabilities()` kamusal kancası (edinim fonksiyonu ödülü **aynı** ağırlıklı geometrik sözleşmeyle yeniden hesaplasın diye).
+- `src/docking/campaign.py` — `canonical_smiles_seen()` (yapısal kopya koruması).
+- `results/step8_active_learning_metrics.json`, `results/figures/step8_active_learning.png`.
+- `data/processed/step8_active_learning/seed_42/round_{1,2,3}/`, `data/processed/al_poses/round_{1,2,3}/` (**3 × 200 poz SDF**).
+- `tests/test_step8_active_learning.py` — **25 test**.
+
+#### 2. Bütçe muhasebesi (sert kısıt)
+| Kampanya | Faturalanan | Kümülatif |
+| :--- | ---: | ---: |
+| `initial_pool` (Adım 6) | 400 | 400 |
+| `al_round_1` | 200 | 600 |
+| `al_round_2` | 200 | 800 |
+| `al_round_3` | 200 | **1000** |
+
+Defterde **1001** kayıt var: 1000 faturalanan + 1 faturalanmayan ligand hazırlama hatası (`al_round_1`), yerine 1 yedek aday kondu. **Kalan bütçe `0`.** 1001 kaydın tamamında **kanonik SMILES düzeyinde sıfır kopya** — aynı molekül iki kez ödenmedi.
+
+#### 3. Ana sonuç — vekilin iyimserliği gerçek etiketlerle kapandı
+| Tur | Vekil Top-50 tahmini | Gerçek `GNINA` ortalaması | Fark | Menteşe H-bağı | Gerçek Top-10 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| 1 | `8.896` | `5.904` | **`-2.99`** | **`%7.0`** | `6.866` |
+| 2 | `8.759` | `7.081` | `-1.68` | `%99.5` | `8.166` |
+| 3 | `8.259` | `7.523` | `-0.74` | `%98.0` | `8.435` |
+
+1. turda üretici, vekilin **hiç görmediği** bir bölgeyi buldu: 400 ChEMBL molekülünün %92'si menteşe bağı yaptığı için vekil "menteşe bağı yapmamak" diye bir olasılığı öğrenememişti. Üretici tam oraya gitti ve gerçek kenetlenme skoru `5.90`'a çöktü. 200 gerçek etiketten sonra vekil bunu öğrendi ve üretici gerçek bağlayıcılara döndü. **Aktif öğrenmenin tam olarak yapması gereken şey bu.**
+
+#### 4. Vekil doğruluğu
+| Tur | `n` (eğitim+doğ+test) | test `RMSE` | `R²` | `Spearman` | trivial `RMSE` | Sabit 57'lik test `RMSE` |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| 0 (Adım 6) | 280+59+57 | `0.4367` | `0.577` | `0.780` | `0.6753` | `0.4367` |
+| 1 | 411+91+94 | `0.4319` | `0.821` | `0.900` | `1.0340` | `0.4449` |
+| 2 | 543+127+126 | `0.3765` | `0.834` | `0.920` | `0.9314` | `0.3908` |
+| 3 | 682+160+154 | `0.3497` | `0.839` | `0.913` | `0.8782` | `0.4127` |
+
+**Metodolojik not:** karma (`hash`) tabanlı kat ataması molekülleri katlarında tutuyor ama test katı da büyüyor, dolayısıyla turlar arası `test_rmse` karşılaştırması tek başına yanıltıcı. Bu yüzden her tur **Adım 6'nın donmuş 57 ChEMBL molekülü** üzerinde ayrıca ölçüldü. O sabit sette kazanç **tekdüze değil** (`0.4367 -> 0.4449 -> 0.3908 -> 0.4127`); dört turun dördü de trivial `0.6717`'yi yeniyor ama 57 molekül dar bir `CNNaffinity` bandında olduğu için 600 üretilmiş molekülün kattığı bilgi oraya yansımıyor. Dürüst okuma: **vekil küresel olarak iyileşti, dağılım-içi dar dilimde değil.**
+
+#### 5. Edinim fonksiyonu — ölçülüp reddedilen tasarım
+Bariz formülasyon, kenetlenme istenirliğini `d_docking(μ + κσ)` ile değiştiren eğri-içi `UCB`'dir. 600 moleküllük havuzda `κ ∈ {0,1,2,5,10,20,50}` taraması yapıldı: seçilen partinin ortalama `σ`'sı yalnızca `0.082 -> 0.099` oynadı (havuz ortalaması `0.092`), saf sömürüyle örtüşme hiç `%76`'nın altına inmedi. **Hiçbir `κ` çalışmıyor** ve nedeni "lojistik doyuyor" demekten daha incelikli:
+- **Küçük `κ`:** kayma gerçek ama diğer dört terimdeki farkları geçemeyecek kadar küçük; parti neredeyse saf sömürü kalıyor.
+- **Büyük `κ`:** `μ + κσ` **her** belirsiz molekül için `%90` çapasını (`8.45`) aşıyor, `d_docking` tüm havuzda `1.0`'a yapışıyor ve kenetlenme terimi hiç ayırt etmez oluyor.
+
+**Ödülü sınırlamak doğru; edinimi sınırlamak değil.** Bonus bu yüzden toplamanın **dışına**, ödül birimlerinde eklendi: `κ · clip(σ / P90(σ), 0, 2)`. `κ = 0.30` ölçülen taramadan seçildi (`σ` `0.082 -> 0.110`, saf sömürüyle örtüşme `%76`). `PAINS` molekülü sıfır ödül alır ve keşif bonusu onu geri kaçıramaz (`test_pains_cannot_be_rescued_by_an_exploration_bonus`).
+
+#### 6. Antigravity'nin Not 4 önerisi — veriyle reddedildi
+Öneri, `GNINA` zaman aşımlarını önlemek için `heavy_atoms > 55` / `sa_score > 4.5` / `rotatable_bonds > 12` ön-filtresiydi. Adım 6'nın üç zaman aşımı ölçüldü:
+
+| Molekül | `heavy_atoms` | `rotatable_bonds` | `sa_score` |
+| :--- | ---: | ---: | ---: |
+| `pool_0096` | 45 | 7 (**medyan**) | 4.35 |
+| `pool_0098` | 41 | 8 | **2.84** (medyanın altında) |
+| `pool_0252` | 39 | 11 | **3.20** (medyanın altında) |
+
+Üçü de önerilen eşiklerin **altında**. `pool_0098`'i yakalayacak bir kapı, başarılı moleküllerin **~%45**'ini de atardı. Tanımlayıcılar zaman aşımını öngörmüyor. Bunun yerine gevşek **akıl sağlığı** sınırları kullanıldı (`heavy_atoms 15–60`, `rotatable_bonds ≤ 18`, `sa_score ≤ 5.5`, `PAINS` hariç) ve zaman aşımı koruması Antigravity'nin kendi `timeout --kill-after=10s 300s` mekanizmasına bırakıldı. `test_gates_are_not_tuned_to_predict_timeouts` bunu kilitliyor. Sonuç: **3 turda 600 kenetlenmede `0` zaman aşımı.**
+
+#### 7. Kendi bulduğum iki hatam
+1. **Ham SMILES dizgisiyle kopya ayıklama.** `randomize_smiles: true` açıkken aynı molekül birden çok yazımla geliyor; dizgi düzeyinde `set` aynı molekülü tek turda **iki kez faturalandırırdı**. Kanonik SMILES ile yapısal ayıklamaya geçildi (`test_deduplication_is_structural_not_by_mol_id`).
+2. **`_scaffold_round_robin` kotayı genişletemiyordu.** 2 iskelet × 6 üye, hedef 10 → yalnızca 4 seçiyordu (derinlik her turda kotayı aşıyordu). `(derinlik, iskelet_sırası)` ikilisine göre sıralamayla yeniden yazıldı; `max_per_scaffold` artık **tavsiye niteliğinde**, bütçe kazanır ve kotanın ne zaman esnediği `n_over_scaffold_cap` ile kaydedilir.
+
+#### 8. Dikkat çeken bulgu — `CNN` skorlayıcısına özgü sömürü
+Üretilen moleküller `CNNaffinity`'de ChEMBL havuzuna yaklaştı (`7.523` vs `7.730`) ama `Vina` tarafında **yaklaşmadı**: `-6.44` vs `-9.03 kcal/mol` (Erlotinib yeniden kenetlenme referansı `-7.20`). `CNNaffinity` ile `-Vina` arasındaki `Spearman` sıra uyumu turlar boyunca **düşüyor**: `+0.448` (havuz) → `+0.536` (tur 1) → `+0.274` (tur 2) → `+0.186` (tur 3). Ayrıca 2. turda moleküllerin **%72.5**'i ≥2 nitril grubu taşıyor (havuzda **%1.0**), 3. turda %26. Ödül yalnızca `CNN` vekilini gördüğü için üretici o skorlayıcıya özgü bir kimyaya kayıyor. Murcko iskelet sayacı bunu **görmüyor** (her turda 200/200 farklı iskelet) çünkü moleküller yalnızca sikloalkil başlığında farklılaşıyor, tanıma motifi aynı.
+
+#### 9. Donanım ve süre
+| | |
+| :--- | :--- |
+| Toplam | **2 sa 3 dk** (`7405.6 s`) |
+| Tur başına `RL` (150 adım) | `144.6 / 124.8 / 125.5 s` |
+| Tur başına gerçek `GNINA` (200) | `24.9 / 40.1 / 44.2 dk` |
+| Tur başına vekil eğitimi | `19.4 / 29.7 / 38.1 s` |
+| Tepe `VRAM` (`RL`) | `0.6061 / 0.6060 / 0.4260 GB` |
+| Tepe `VRAM` (vekil) | `≤ 0.0482 GB` |
+
+`3.5 GB` tavanının çok altında; `REINVENT4`, `GNINA` ve `Chemprop` her turda ardışık çalıştı, aralarda `del model; gc.collect(); torch.cuda.empty_cache()` çağrıldı.
+
+#### 10. Testler
+`tests/test_step8_active_learning.py` → **25 yeni test**. Toplam **121/121 geçti**.

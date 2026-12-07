@@ -20,6 +20,7 @@ data/processed/*.sdf
 data/processed/*.h5
 checkpoints/
 models/**/*.pt
+data/processed/**/agent_checkpoint.pt
 models/**/*.ckpt
 models/**/*.pkl
 !models/**/manifest.json

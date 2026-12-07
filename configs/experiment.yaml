@@ -326,6 +326,72 @@ reinvent_rl:
   inception_sample_size: 10
   scorer_device: "cpu"  # Keeps surrogates off CUDA while REINVENT4 Prior+Agent hold the GPU
 
+# ---------------------------------------------------------------------------
+# Step 8 - 3-round active-learning bridge (B4)
+#
+# Rounds and candidates-per-round live under `docking:` because they define the
+# oracle budget (400 + 3 x 200 = 1000); only the acquisition knobs are here.
+# ---------------------------------------------------------------------------
+active_learning:
+  acquisition: "reward_plus_sigma"
+  # Exploration weight on the docking surrogate's sigma. Note the deliberate
+  # asymmetry with the potency LCB (mu - beta*sigma): uncertainty plays two
+  # different roles. For potency we never obtain ground truth, so sigma is a
+  # PENALTY that stops the agent exploiting model error. For docking we DO
+  # obtain ground truth from GNINA, so sigma is a BONUS steering the 600
+  # remaining oracle calls toward molecules whose true score we cannot predict.
+  #
+  # The bonus is `kappa * sigma / P90(sigma)`, added to the reward AFTER
+  # aggregation - not folded into the docking desirability. UCB inside the
+  # logistic was measured and rejected: kappa 0 -> 50 moved the selected
+  # batch's mean sigma only 0.082 -> 0.099 against a pool mean of 0.092. Small
+  # kappa is too weak to reorder; large kappa pushes every uncertain molecule
+  # past the 90% anchor so `d_docking` pins at 1.0 and stops discriminating
+  # entirely. See the comment in src/active_learning/al_loop.py.
+  #
+  # kappa = 0.30 chosen from a measured sweep over a 600-molecule pool
+  # (pool sigma mean 0.092, surrogate sigma / label sd = 0.158):
+  #
+  #   kappa | selected sigma | selected reward | batch shared with kappa=0
+  #   ------+----------------+-----------------+--------------------------
+  #    0.00 |         0.0821 |          0.3854 |                     100%
+  #    0.15 |         0.0966 |          0.3772 |                      88%
+  #    0.20 |         0.1019 |          0.3717 |                      84%
+  #    0.30 |         0.1096 |          0.3604 |                      76%
+  #    0.50 |         0.1191 |          0.3383 |                      64%
+  #    1.00 |         0.1240 |          0.3175 |                      56%
+  #
+  # Past 0.30 the sigma gain flattens while the reward keeps falling: 0.30->0.50
+  # costs 6% more reward for 0.008 more sigma. Below 0.15 the batch is
+  # effectively pure exploitation (>=88% identical to kappa=0), which would make
+  # "active learning" a label for "dock the top-scoring molecules".
+  kappa: 0.30
+  max_per_scaffold: 2
+  rl_steps_per_round: 150
+  pose_dir: "data/processed/al_poses"
+  # Sanity gates on generated candidates - NOT timeout predictors.
+  #
+  # Measured on the Step 6 pool: the three molecules that timed out had
+  # heavy_atoms 45/41/39 (library median 36, P90 45), rotatable bonds 7/8/11
+  # (median 7, P90 11) and SA 4.35/2.84/3.20 (median 2.96). Two of the three sit
+  # at or BELOW the library median on SA and rotatable bonds, so no cheap
+  # descriptor separates a timeout from a routine dock; a gate tight enough to
+  # exclude them would discard ~45% of molecules that docked without trouble.
+  # Cost control therefore comes from the 300 s engine timeout, not from here.
+  # These bounds only keep REINVENT4 from spending oracle calls on molecules far
+  # outside the envelope the oracle has ever handled (values track the Step 6
+  # pool's own P99 / observed maximum).
+  candidate_filters:
+    exclude_pains: true
+    heavy_atoms_min: 15
+    heavy_atoms_max: 60          # pool P99 = 57, max = 67
+    max_rotatable_bonds: 18      # pool P99 = 17
+    max_sa_score: 5.5            # pool max = 5.38
+  # Round-over-round surrogate quality is reported twice: on each round's own
+  # hash folds (which grow) and on the FIXED Step 6 test molecules, because an
+  # RMSE computed on a growing test set is not comparable across rounds.
+  report_fixed_round0_test: true
+
 validation:
   posebusters_require_all_18: true
   require_hinge_hbond: true

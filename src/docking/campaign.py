@@ -93,6 +93,30 @@ class OracleLedger:
         }
 
     # -- writing ------------------------------------------------------------
+    def canonical_smiles_seen(self, campaign: str | None = None) -> set[str]:
+        """Canonical SMILES of every molecule an oracle call has been paid for.
+
+        Step 8 mints a fresh `mol_id` for each round, so `done_keys()` cannot
+        stop the same molecule being billed twice; structural identity can.
+        Failed records carry an empty `canonical_smiles`, so the submitted
+        SMILES is canonicalized as a fallback - a molecule whose docking crashed
+        was still charged, and paying for it again would inflate the budget.
+        """
+        from rdkit import Chem
+
+        seen: set[str] = set()
+        for rec in self.records:
+            if campaign is not None and str(rec.get("campaign")) != campaign:
+                continue
+            canon = str(rec.get("canonical_smiles") or "")
+            if not canon:
+                mol = Chem.MolFromSmiles(str(rec.get("smiles") or ""))
+                if mol is None:
+                    continue
+                canon = Chem.MolToSmiles(mol)
+            seen.add(canon)
+        return seen
+
     def append(self, record: dict[str, Any]) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.path.open("a", encoding="utf-8") as fh:
