@@ -27,7 +27,7 @@ Bu proje **iki yapay zeka ajanı (Antigravity ve Claude Code)** tarafından **s�
 1. **Merkezi Konfigürasyon (`configs/experiment.yaml`):**
    - Hiçbir Python dosyasında rastgele tohum (`42, 1337, 2026`), hedef protein (`1M17`, `AQ4`, `MET769`/`MET793`), bütçe (`1000 = 400 + 3*200`) veya eşik değerleri elle sabitlenmemelidir (`hardcode` yasak). Tüm sabitler `src.utils.config.load_config()` üzerinden okunmalıdır.
 2. **Türkçe Karakter ve Boşluk Güvenliği (`src/utils/paths.py`):**
-   - Proje dizini (`C:\Users\VİCTUS\Desktop\ilaç keşfi projesi`) Türkçe Unicode karakterler (`İ`, `ç`, `ş`) ve boşluk içerir.
+   - Proje dizini (`C:\Users\<kullanıcı>\Desktop\ilaç keşfi projesi`) Türkçe Unicode karakterler (`İ`, `ç`, `ş`) ve boşluk içerir.
    - C/C++ tabanlı kimya kütüphaneleri (`RDKit` C++ dosya okuyucu/yazıcıları, `Open Babel`, `AutoDock Vina`, `GNINA`) bu yollarda çökebilir veya dosya bulamayabilir.
    - C++ araçlarına/CLI ikililerine dosya verirken **her zaman** `src/utils/paths.py` içindeki `ASCII_WORK_DIR` (`C:/Users/Public/egfr_de_novo_work`), `stage_to_ascii()`, `sync_from_ascii()` ve `to_wsl_path()` yardımcılarını kullan!
 3. **8 GB VRAM Donanım Disiplini (RTX 4060 Laptop GPU, 16 GB RAM):**

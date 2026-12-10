@@ -1,0 +1,19 @@
+# Molecular and binary formats: never apply end-of-line conversion.
+# A rewritten newline can shift a fixed-column PDB record or split an SDF block.
+*.sdf   -text
+*.pdb   -text
+*.pdbqt -text
+*.mol   -text
+*.mol2  -text
+
+*.png  binary
+*.jpg  binary
+*.pt   binary
+*.ckpt binary
+*.pkl  binary
+
+# Generated artefacts should not drive the language statistics or show up as
+# reviewable source in diffs.
+*.jsonl    linguist-generated
+data/**    linguist-data
+results/** linguist-data

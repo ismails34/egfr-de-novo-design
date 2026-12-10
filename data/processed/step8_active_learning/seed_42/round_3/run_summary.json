@@ -29,10 +29,10 @@
   "top50_novelty_frac": 1.0,
   "peak_vram_gb": 0.426,
   "wall_time_sec": 125.549,
-  "output_dir": "C:\\Users\\V\u0130CTUS\\Desktop\\ila\u00e7 ke\u015ffi projesi\\data\\processed\\step8_active_learning\\seed_42\\round_3",
-  "agent_checkpoint_path": "C:\\Users\\V\u0130CTUS\\Desktop\\ila\u00e7 ke\u015ffi projesi\\data\\processed\\step8_active_learning\\seed_42\\round_3\\agent_checkpoint.pt",
-  "diversity_memory_path": "C:\\Users\\V\u0130CTUS\\Desktop\\ila\u00e7 ke\u015ffi projesi\\data\\processed\\step8_active_learning\\seed_42\\round_3\\diversity_memory.json",
-  "telemetry_csv_path": "C:\\Users\\V\u0130CTUS\\Desktop\\ila\u00e7 ke\u015ffi projesi\\data\\processed\\step8_active_learning\\seed_42\\round_3\\step_telemetry.csv",
-  "candidates_csv_path": "C:\\Users\\V\u0130CTUS\\Desktop\\ila\u00e7 ke\u015ffi projesi\\data\\processed\\step8_active_learning\\seed_42\\round_3\\generated_candidates.csv",
-  "summary_json_path": "C:\\Users\\V\u0130CTUS\\Desktop\\ila\u00e7 ke\u015ffi projesi\\data\\processed\\step8_active_learning\\seed_42\\round_3\\run_summary.json"
+  "output_dir": "data/processed/step8_active_learning/seed_42/round_3",
+  "agent_checkpoint_path": "data/processed/step8_active_learning/seed_42/round_3/agent_checkpoint.pt",
+  "diversity_memory_path": "data/processed/step8_active_learning/seed_42/round_3/diversity_memory.json",
+  "telemetry_csv_path": "data/processed/step8_active_learning/seed_42/round_3/step_telemetry.csv",
+  "candidates_csv_path": "data/processed/step8_active_learning/seed_42/round_3/generated_candidates.csv",
+  "summary_json_path": "data/processed/step8_active_learning/seed_42/round_3/run_summary.json"
 }

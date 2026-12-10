@@ -1,7 +1,7 @@
 """Unicode-safe & WSL2-compatible path utilities for C++ chemoinformatics tools.
 
 Why this exists:
-The Windows project directory (`C:\\Users\\VİCTUS\\Desktop\\ilaç keşfi projesi`)
+The Windows project directory (`C:\\Users\\<user>\\Desktop\\ilaç keşfi projesi`)
 contains Turkish Unicode characters (`İ`, `ç`, `ş`) and spaces. Native C/C++
 executables and bindings (RDKit C++ file readers/writers, Open Babel, AutoDock
 Vina, GNINA) frequently fail when given non-ASCII or space-containing paths on

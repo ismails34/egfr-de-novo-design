@@ -33,7 +33,7 @@
       "hinge_best_rmsd_angstrom": 1.345,
       "crystal_local_opt_affinity_kcal": -6.497,
       "passes_threshold": true,
-      "output_sdf": "C:\\Users\\V\u0130CTUS\\Desktop\\ila\u00e7 ke\u015ffi projesi\\data\\structures\\AQ4_redocked_seed42.sdf"
+      "output_sdf": "data/structures/AQ4_redocked_seed42.sdf"
     },
     {
       "seed": 1337,
@@ -47,7 +47,7 @@
       "hinge_best_rmsd_angstrom": 1.714,
       "crystal_local_opt_affinity_kcal": -6.497,
       "passes_threshold": true,
-      "output_sdf": "C:\\Users\\V\u0130CTUS\\Desktop\\ila\u00e7 ke\u015ffi projesi\\data\\structures\\AQ4_redocked_seed1337.sdf"
+      "output_sdf": "data/structures/AQ4_redocked_seed1337.sdf"
     },
     {
       "seed": 2026,
@@ -61,7 +61,7 @@
       "hinge_best_rmsd_angstrom": 1.415,
       "crystal_local_opt_affinity_kcal": -6.497,
       "passes_threshold": true,
-      "output_sdf": "C:\\Users\\V\u0130CTUS\\Desktop\\ila\u00e7 ke\u015ffi projesi\\data\\structures\\AQ4_redocked_seed2026.sdf"
+      "output_sdf": "data/structures/AQ4_redocked_seed2026.sdf"
     }
   ]
 }

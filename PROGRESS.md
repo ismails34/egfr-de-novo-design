@@ -26,7 +26,7 @@
 ### Adım 1 — Antigravity (2026-12-06)
 - **Yapılanlar:**
   - `configs/experiment.yaml` oluşturuldu (`1M17`, `AQ4`, `MET769`/`MET793`, `CHEMBL203`, `seeds=[42, 1337, 2026]`, `beta=[0.0, 0.5, 1.0, 2.0]`, `N=1000` kenetlenme bütçesi, `B0..B4` ablasyon tanımları).
-  - `src/utils/paths.py` ile Türkçe karakterli/boşluklu Windows yollarını (`C:\Users\VİCTUS\Desktop\ilaç keşfi projesi`) C++ kimya araçları için güvenli `C:/Users/Public/egfr_de_novo_work` dizinine köprüleyen yardımcı fonksiyonlar (`stage_to_ascii`, `sync_from_ascii`, `to_wsl_path`) yazıldı.
+  - `src/utils/paths.py` ile Türkçe karakterli/boşluklu Windows yollarını (`C:\Users\<kullanıcı>\Desktop\ilaç keşfi projesi`) C++ kimya araçları için güvenli `C:/Users/Public/egfr_de_novo_work` dizinine köprüleyen yardımcı fonksiyonlar (`stage_to_ascii`, `sync_from_ascii`, `to_wsl_path`) yazıldı.
   - `src/utils/config.py` merkezi YAML yükleyicisi ve `tests/test_config_and_paths.py` birim testleri eklendi.
   - Modüler dizin iskeleti (`src/{data,docking,models,scoring,rl,active_learning,validation,ui}`, `data/{raw,processed,structures}`, `results`) kuruldu.
   - `CLAUDE.md` ve `AGENTS.md` ile iki yapay zekanın çakışmasız çalışma anayasası tanımlandı.
@@ -508,7 +508,7 @@ Bariz formülasyon, kenetlenme istenirliğini `d_docking(μ + κσ)` ile değiş
 
 #### 1. Kurulan Paketler ve Çözülen Gerçek Altyapı Tuzakları
 - `pyproject.toml` + `uv.lock` içine **`posebusters 0.6.5`** ve **`prolif 2.2.3`** (`+ mdanalysis 2.11.0`) eklendi.
-- **Tuzak 1 — `PoseBusters` import anında Türkçe `.venv` yolunda C++ çökmesi:** `posebusters.modules.sucos` yüklenirken `RDKit` C++ `BuildFeatureFactory(os.path.join(RDConfig.RDDataDir, "BaseFeatures.fdef"))` çağırıyor; `.venv` `C:\Users\VİCTUS\Desktop\ilaç keşfi projesi` altında olduğu için `OSError: could not be opened` fırlatıyordu ve Windows `spawn` alt süreçlerinde `RDConfig.RDDataDir` tekrar sıfırlanıyordu. Çözüm: `src/utils/paths.py` içine `ensure_ascii_rdkit_datadir()` eklendi (`rdkit/Data` dizinini `ASCII_WORK_DIR/rdbase/Data` altına yansıtır ve her işçi sürecin `initializer` kancasında `posebusters` import edilmeden önce çalıştırılır).
+- **Tuzak 1 — `PoseBusters` import anında Türkçe `.venv` yolunda C++ çökmesi:** `posebusters.modules.sucos` yüklenirken `RDKit` C++ `BuildFeatureFactory(os.path.join(RDConfig.RDDataDir, "BaseFeatures.fdef"))` çağırıyor; `.venv` `C:\Users\<kullanıcı>\Desktop\ilaç keşfi projesi` altında olduğu için `OSError: could not be opened` fırlatıyordu ve Windows `spawn` alt süreçlerinde `RDConfig.RDDataDir` tekrar sıfırlanıyordu. Çözüm: `src/utils/paths.py` içine `ensure_ascii_rdkit_datadir()` eklendi (`rdkit/Data` dizinini `ASCII_WORK_DIR/rdbase/Data` altına yansıtır ve her işçi sürecin `initializer` kancasında `posebusters` import edilmeden önce çalıştırılır).
 - **Tuzak 2 — `ProLIF` `fp.to_dataframe()` seviye-0 kalıntı adı uyumsuzluğu:** Kristal `AQ4` ile kenetlenmiş `UNL1` ligandları farklı 0. seviye sütun adları ürettiği için naif sütun hizalaması Erlotinib 3B etkileşim parmak izi (`IFP`) benzerliğini sessizce sıfırlıyordu. `_prepare_pose_for_prolif()` içinde monomer bilgisi temizlenip `(protein_residue, interaction)` düzeyinde birleştirilerek kristal `AQ4` öz-benzerliği tam `1.0000` olarak doğrulandı.
 - **Tuzak 3 — `PoseBusters` `energy_ratio` iş parçacığı çekişmesi ve `NaN` sızıntısı:** `energy_ratio` varsayılan `num_threads=0` ile her işçide 16 C++ iş parçacığı açıyordu (`num_threads=1` ile sabitlendi) ve konformer gömümü başarısız olan aşırı gergin köprülü bisiklobütan/propellan türevlerinde `NaN` döndürüyordu. `MANDATORY_NON_NA_PB_CHECKS` içine `internal_energy` dahil edilerek bu 18 gergin molekülün sessizce geçmesi engellendi; ayrıca `ASCII_WORK_DIR/step9_validation/posebusters_cache.jsonl` ile kesintiye dayanıklı önbellek kuruldu.
 
@@ -860,3 +860,52 @@ kontrolünün düştüğü ama toplam kontrolünün geçtiği; istisna fırlatan
 - Kanonik kâhin defteri **1.000/1.000** faturalanmış, mühürlü.
 - Çalışma ağacı temiz.
 
+---
+
+### Yayın hazırlığı — Claude Code (2026-12-10), 12 adımın dışında
+
+Kullanıcı isteğiyle yapılan iki ek iş. **Yeni bir adım değildir**, 12 adımlık plan
+kapandı; bilimsel hiçbir sonuç değişmedi.
+
+#### 1. Paylaşılabilir statik sonuç sayfası (`web/`)
+
+Tek HTML dosyası + üç veri dosyası (`results.json`, `ligands.json`, `receptor.pdb`),
+tamamı `scripts/build_web_data.py` ile projenin kendi çıktılarından üretiliyor —
+elle girilmiş sayı yok. İçerik: ödül sömürüsü çerçevesi, β duyarlılık panelleri,
+B0–B4 ablasyon merdiveni, `1M17` cebinin etkileşimli 3B görünümü (kristal Erlotinib
+ile liderlerimizin üst üste bindirilmesi, MET769 menteşe H-bağı mesafeleriyle),
+Top-10 tablosu ve Adım 12 denetim özeti.
+
+Grafik disiplini: çift eksenli grafik yok — β panelleri doğrusal β ekseninde küçük
+çoklu paneller, ablasyon oranları sıfır tabanlı çubuk, CNNaffinity ise ekseninin
+sıfırdan başlamadığı panelde yazılı olan bir nokta grafiği. σ'sı ortalamasını aşan
+tek hata çubuğu (B1 menteşe oranı) sessizce kırpılmıyor: eksende kapaksız bırakılıp
+panele açık bir not düşülüyor.
+
+#### 2. Mutlak yolların göreli yola çevrilmesi (`scripts/scrub_absolute_paths.py`)
+
+Depo herkese açık yayınlanacağı için kullanıcı adı taşıyan mutlak yollar temizlendi:
+**114 dosyada 6.260 yol**. Bu aynı zamanda gerçek bir hata düzeltmesidir —
+`src/ablation/runner.py` defterden `output_sdf` okuyup `Path(...).exists()` çağırıyor,
+dolayısıyla başka bir makinenin mutlak yolu her pozu sessizce atlıyordu.
+
+**Antigravity için önemli:** bu işlem `data/processed/docking_oracle_calls.jsonl`
+(mühürlü defter), `results/step3_redocking_validation.json` ve
+`results/step8_active_learning_metrics.json` dosyalarına da dokundu. Mührü kırmak
+kullanıcının açık kararıydı ve değişmezlik kanıtlandı:
+
+- Script yalnızca yol tutan alanlara dokunur; **diğer her alanı bayt bayt karşılaştırır**
+  ve biri değişecek olsa işlemi iptal eder (hiçbir dosyada iptal olmadı).
+- 24 kâhin defterinin yol alanları çıkarılmış içeriği öncesi/sonrası
+  **SHA-256 ile parmaklandı: tüm digest'ler aynı.** Toplam **5.400 faturalanmış /
+  705 yeniden kullanılmış** çağrı değişmedi; kanonik defter hâlâ **1.000/1.000**.
+- **213/213 test** ve **29/29 bağımsız denetim kontrolü** temizlikten sonra da geçiyor.
+- Adım 12 denetiminin üç çıktı dosyası yeniden koşumda **bayt bayt aynı** üretildi.
+
+Prose içindeki yol örnekleri (`CLAUDE.md`, `PROGRESS.md`, `README.md`,
+`src/utils/paths.py`) `C:\Users\<kullanıcı>\...` yer tutucusuna çevrildi; Türkçe
+karakter/boşluk sorununu anlatan açıklamalar olduğu gibi korundu.
+
+Ayrıca `LICENSE` (MIT) ve `.gitattributes` eklendi — ikincisi Git'in `.sdf`/`.pdb`
+gibi sütun hassasiyeti olan moleküler dosyalarda satır sonu dönüşümü yapmasını
+engelliyor.
