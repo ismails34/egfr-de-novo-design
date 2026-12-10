@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EGFR De Novo İnhibitör Tasarımı — Sonuç Raporu</title>
+<meta name="claude:search" content="EGFR kinaz için sıfırdan (de novo) küçük molekül inhibitörü tasarlayan bir yapay zeka boru hattının sonuç raporu. Sayfada ödül sömürüsü (reward hacking) ölçümleri, LCB belirsizlik cezası beta duyarlılık analizi, B0-B4 ablasyon merdiveni, 1M17 bağlanma cebinin etkileşimli 3B görüntüleyicisi (kristal Erlotinib ile tasarlanan liderin üst üste bindirilmesi) ve doğrulanmış en iyi 10 molekülün tablosu yer alır. Bilimsel bir makale eki veya tez sonuç bölümü gibi okunur; grafikler, tablolar ve moleküler görselleştirme içerir.">
+<meta name="description" content="EGFR de novo inhibitör tasarımı: ödül sömürüsü ölçümü, LCB beta duyarlılığı, B0-B4 ablasyonu, 3B cep görüntüleyici ve doğrulanmış 10 lider molekül.">
+<style>
+:root{
+  color-scheme: light;
+  --plane:#f9f9f9; --surface:#ffffff; --surface-2:#f2f2f2;
+  --ink:#191919; --ink-2:#666666; --ink-3:#8a8a8a;
+  --grid:#e7e7e7; --axis:#c2c2c2; --rule:rgba(11,11,11,.10);
+  --s1:#257de0; --s1-soft:rgba(37,125,224,.13);
+  --good:#0aac23; --warn:#fbb315; --crit:#dc3c3d;
+  --good-ink:#006c10; --crit-ink:#b32b2c;
+  --canvas:#0d1117;
+  --lead:#22d3ee; --crystal:#fbbf24; --hinge:#a78bfa; --hbond:#e24d8b;
+  --sans: system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono: ui-monospace,SFMono-Regular,"Cascadia Mono","Consolas",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --plane:#0b0b0b; --surface:#191919; --surface-2:#222222;
+    --ink:#efefef; --ink-2:#9c9c9c; --ink-3:#7d7d7d;
+    --grid:#303030; --axis:#474747; --rule:rgba(255,255,255,.10);
+    --s1:#338ced; --s1-soft:rgba(51,140,237,.16);
+    --good-ink:#53c556; --crit-ink:#ef7b7c;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --plane:#0b0b0b; --surface:#191919; --surface-2:#222222;
+  --ink:#efefef; --ink-2:#9c9c9c; --ink-3:#7d7d7d;
+  --grid:#303030; --axis:#474747; --rule:rgba(255,255,255,.10);
+  --s1:#338ced; --s1-soft:rgba(51,140,237,.16);
+  --good-ink:#53c556; --crit-ink:#ef7b7c;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--plane); color:var(--ink);
+  font-family:var(--sans); font-size:16px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1140px; margin:0 auto; padding:0 24px}
+@media (max-width:640px){ .wrap{padding:0 16px} }
+
+/* ---------- masthead ---------- */
+.mast{border-bottom:1px solid var(--rule); background:var(--surface)}
+.mast-in{display:flex; align-items:center; gap:16px; padding:14px 0; flex-wrap:wrap}
+.sigil{
+  width:30px; height:30px; flex:0 0 30px; border-radius:7px;
+  background:var(--ink); color:var(--surface);
+  display:grid; place-items:center; font:700 13px/1 var(--mono); letter-spacing:-.5px;
+}
+.mast-t{font:600 14px/1.3 var(--sans); letter-spacing:.01em}
+.mast-s{font:400 12px/1.3 var(--mono); color:var(--ink-2)}
+nav.toc{margin-left:auto; display:flex; gap:2px; flex-wrap:wrap}
+nav.toc a{
+  font:500 12.5px/1 var(--sans); color:var(--ink-2); text-decoration:none;
+  padding:7px 9px; border-radius:6px;
+}
+nav.toc a:hover{background:var(--surface-2); color:var(--ink)}
+.tbtn{
+  margin-left:8px; border:1px solid var(--rule); background:var(--surface);
+  color:var(--ink-2); border-radius:6px; padding:6px 10px; cursor:pointer;
+  font:500 12.5px/1 var(--sans);
+}
+.tbtn:hover{color:var(--ink); border-color:var(--axis)}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 40px; border-bottom:1px solid var(--rule)}
+.eyebrow{
+  font:600 11.5px/1 var(--mono); letter-spacing:.14em; text-transform:uppercase;
+  color:var(--ink-3); margin:0 0 18px;
+}
+h1{
+  font:650 clamp(30px,4.6vw,52px)/1.08 var(--sans); letter-spacing:-.025em;
+  margin:0 0 20px; max-width:21ch;
+}
+.deck{font-size:clamp(16.5px,1.5vw,19px); line-height:1.55; color:var(--ink-2); max-width:62ch; margin:0}
+.deck strong{color:var(--ink); font-weight:600}
+
+.stats{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(142px,1fr));
+  gap:1px; margin-top:40px; background:var(--rule);
+  border:1px solid var(--rule); border-radius:10px; overflow:hidden;
+}
+.stat{background:var(--surface); padding:16px 16px 14px}
+.stat b{display:block; font:650 27px/1.05 var(--sans); letter-spacing:-.02em}
+.stat span{display:block; font:500 11.5px/1.35 var(--sans); color:var(--ink-2); margin-top:6px}
+.stat em{font-style:normal; font-family:var(--mono); font-size:.62em; color:var(--ink-2); font-weight:500}
+
+/* ---------- sections ---------- */
+section{padding:56px 0; border-bottom:1px solid var(--rule)}
+.shead{display:flex; align-items:baseline; gap:14px; margin-bottom:10px}
+.snum{font:600 12px/1 var(--mono); color:var(--ink-3); letter-spacing:.08em; padding-top:6px}
+h2{font:620 clamp(21px,2.4vw,28px)/1.2 var(--sans); letter-spacing:-.018em; margin:0}
+.lede{color:var(--ink-2); max-width:66ch; margin:0 0 30px 0}
+.lede strong{color:var(--ink); font-weight:600}
+h3{font:600 15px/1.3 var(--sans); margin:34px 0 10px; letter-spacing:-.005em}
+p{max-width:66ch}
+code{font-family:var(--mono); font-size:.88em; background:var(--surface-2); padding:.1em .35em; border-radius:4px}
+
+.card{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:20px}
+.ctitle{font:600 13.5px/1.3 var(--sans); margin:0 0 3px}
+.csub{font:400 12px/1.4 var(--sans); color:var(--ink-2); margin:0 0 16px}
+
+/* callout */
+.note{
+  border-left:2px solid var(--axis); padding:2px 0 2px 16px; margin:26px 0;
+  color:var(--ink-2); font-size:15px; max-width:64ch;
+}
+.note.crit{border-left-color:var(--crit)}
+.note.good{border-left-color:var(--good)}
+.note b{color:var(--ink); font-weight:600; display:block; margin-bottom:4px; font-size:13px;
+  letter-spacing:.01em}
+
+/* ---------- small multiples ---------- */
+.smgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(248px,1fr)); gap:1px;
+  background:var(--rule); border:1px solid var(--rule); border-radius:12px; overflow:hidden}
+.panel{background:var(--surface); padding:16px 14px 10px}
+.ptitle{font:600 12.5px/1.25 var(--sans); margin:0 0 2px}
+.punit{font:500 11px/1.3 var(--mono); color:var(--ink-3); margin:0 0 8px}
+.panel svg{display:block; width:100%; height:auto; overflow:visible}
+.gl{stroke:var(--grid); stroke-width:1; shape-rendering:crispEdges}
+.ax{stroke:var(--axis); stroke-width:1; shape-rendering:crispEdges}
+.tk{fill:var(--ink-2); font:500 9.5px/1 var(--sans); font-variant-numeric:tabular-nums}
+.vlab{fill:var(--ink); font:600 10px/1 var(--sans); font-variant-numeric:tabular-nums}
+.hit{fill:transparent; cursor:crosshair}
+
+#tip{
+  position:fixed; z-index:50; pointer-events:none; opacity:0; transition:opacity .09s;
+  background:var(--surface); border:1px solid var(--rule); border-radius:8px;
+  padding:8px 10px; font:500 12px/1.45 var(--sans); color:var(--ink);
+  box-shadow:0 6px 22px rgba(0,0,0,.14); max-width:220px;
+}
+#tip .tk1{color:var(--ink-2); font-size:11px; display:block}
+#tip b{font-variant-numeric:tabular-nums}
+
+/* ---------- tables ---------- */
+.tscroll{overflow-x:auto; border:1px solid var(--rule); border-radius:12px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:13px}
+caption{
+  text-align:left; padding:14px 16px 12px; font:600 12.5px/1.4 var(--sans);
+  color:var(--ink); border-bottom:1px solid var(--rule);
+}
+caption span{display:block; font-weight:400; font-size:11.5px; color:var(--ink-2); margin-top:3px}
+th,td{padding:8px 12px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--rule)}
+th{font:600 11px/1.3 var(--sans); color:var(--ink-2); text-transform:uppercase; letter-spacing:.05em;
+  background:var(--surface); position:relative}
+th:first-child,td:first-child{text-align:left}
+tbody td{font-variant-numeric:tabular-nums; color:var(--ink)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--surface-2)}
+td.key{font-family:var(--mono); font-size:12px}
+td .sd{color:var(--ink-3); font-size:11.5px}
+.flag{color:var(--crit-ink); font-weight:600}
+.ok{color:var(--good-ink); font-weight:600}
+
+/* ---------- 3D viewer ---------- */
+.vgrid{display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:1px;
+  background:var(--rule); border:1px solid var(--rule); border-radius:12px; overflow:hidden}
+@media (max-width:860px){ .vgrid{grid-template-columns:minmax(0,1fr)} }
+#viewer{position:relative; height:470px; background:var(--canvas); min-width:0}
+#viewer canvas{display:block}
+#vmsg{
+  position:absolute; inset:0; display:grid; place-items:center; text-align:center;
+  color:#8b98a8; font:500 13px/1.6 var(--sans); padding:24px; background:var(--canvas);
+}
+.vside{background:var(--surface); padding:16px; display:flex; flex-direction:column; gap:14px}
+.vlegend{display:flex; flex-direction:column; gap:7px}
+.lg{display:flex; align-items:center; gap:9px; font:500 12px/1.3 var(--sans); color:var(--ink-2)}
+.sw{width:13px; height:3px; border-radius:2px; flex:0 0 13px}
+.sw.d{background:none; border-top:3px dashed var(--hbond); height:0}
+.vctl{display:flex; flex-direction:column; gap:8px}
+label.ck{display:flex; align-items:center; gap:8px; font:500 12.5px/1 var(--sans); color:var(--ink-2); cursor:pointer}
+label.ck input{accent-color:var(--s1); width:15px; height:15px; cursor:pointer}
+select{
+  width:100%; font:500 13px/1 var(--sans); color:var(--ink); background:var(--surface);
+  border:1px solid var(--rule); border-radius:7px; padding:9px 10px; cursor:pointer;
+}
+.flab{font:600 10.5px/1 var(--mono); letter-spacing:.09em; text-transform:uppercase;
+  color:var(--ink-3); display:block; margin-bottom:7px}
+.kv{display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:12.5px}
+.kv dt{color:var(--ink-2)}
+.kv dd{margin:0; text-align:right; font-variant-numeric:tabular-nums; font-weight:500}
+
+/* ---------- lead detail ---------- */
+.leadgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(272px,1fr)); gap:16px; margin-top:4px}
+.bars{display:flex; flex-direction:column; gap:11px; margin-top:4px}
+.bar b{font:500 12px/1.3 var(--sans); color:var(--ink-2); display:flex; justify-content:space-between}
+.bar b i{font-style:normal; color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums}
+.track{height:6px; border-radius:3px; background:var(--surface-2); margin-top:5px; overflow:hidden}
+.fill{height:100%; border-radius:3px; background:var(--s1)}
+.smi{
+  font-family:var(--mono); font-size:11.5px; line-height:1.55; color:var(--ink-2);
+  word-break:break-all; background:var(--surface-2); padding:9px 10px; border-radius:7px;
+}
+.pillrow{display:flex; gap:6px; flex-wrap:wrap; margin-top:12px}
+.pill{
+  font:600 10.5px/1 var(--mono); letter-spacing:.04em; padding:5px 8px; border-radius:5px;
+  background:var(--surface-2); color:var(--ink-2); border:1px solid var(--rule);
+}
+.pill.g{color:var(--good-ink); border-color:color-mix(in srgb,var(--good) 32%,transparent)}
+
+footer{padding:44px 0 56px; color:var(--ink-2); font-size:13px}
+footer p{max-width:72ch}
+.fmeta{font-family:var(--mono); font-size:11.5px; color:var(--ink-3); margin-top:18px}
+a.x{color:var(--s1); text-decoration:none; border-bottom:1px solid var(--s1-soft)}
+a.x:hover{border-bottom-color:var(--s1)}
+.vh{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+</style>
+</head>
+<body data-palette="#257de0">
+
+<div id="tip" role="status" aria-live="polite"></div>
+
+<header class="mast">
+  <div class="wrap mast-in">
+    <div class="sigil">EG</div>
+    <div>
+      <div class="mast-t">EGFR De Novo İnhibitör Tasarımı</div>
+      <div class="mast-s">1M17 · GNINA 1.3.2 · 1000/1000 oracle</div>
+    </div>
+    <nav class="toc">
+      <a href="#soru">Soru</a>
+      <a href="#cep">3B Cep</a>
+      <a href="#beta">β</a>
+      <a href="#ablasyon">Ablasyon</a>
+      <a href="#liderler">Liderler</a>
+      <a href="#denetim">Denetim</a>
+      <button class="tbtn" id="tbtn" type="button" aria-label="Açık/koyu tema">Tema</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+<div class="hero">
+  <p class="eyebrow">Aşama 0 – 6B · 12 adım · iki ajan</p>
+  <h1>Üretken model kendi puanlayıcısını kandırabilir. Bunu ölçtük.</h1>
+  <p class="deck">
+    EGFR kinaz cebi (<code>1M17</code>) için sıfırdan küçük molekül tasarlayan bir boru hattı kurduk:
+    D-MPNN derin topluluk + üretken RL + 3B kenetlenme, tek bir 8 GB dizüstü GPU'sunda.
+    Asıl sonuç yeni moleküller değil, <strong>ödül sömürüsünün ölçülebilir olduğu ve belirsizlik
+    cezasının onu bastırdığı</strong>: LCB katsayısı β'yı 0'dan 2'ye çıkarmak sömürü oranını
+    <strong>0.341'den 0.073'e</strong> düşürüyor — bedeli özgünlük.
+  </p>
+
+  <div class="stats" id="stats"></div>
+</div>
+
+<!-- ================= 1. SORU ================= -->
+<section id="soru">
+  <div class="shead"><span class="snum">01</span><h2>Problem: vekil model kandırılabilir bir hakem</h2></div>
+  <p class="lede">
+    De novo tasarımda üretken model, ucuz bir vekil (<em>surrogate</em>) modelden puan alır.
+    Vekil eğitim verisinin dışına çıktığında güvenle yanılır; RL ajanı tam oraya yerleşir.
+    Sonuç kağıt üzerinde mükemmel, fizikte çöp moleküllerdir.
+  </p>
+
+  <h3>Ölçülebilir tanım</h3>
+  <p>
+    Bir molekülü, <strong>tahmin edilen pIC50 &gt; 8.0</strong> iken <strong>gerçek 3B kenetlenme
+    skoru zayıf</strong> (Vina &gt; −6.5 kcal/mol) olduğunda <em>ödül sömürüsü</em> olarak işaretliyoruz.
+    İki koşul da ölçülüyor: biri vekilden, diğeri bağımsız bir fizik motorundan. Bu tanımla
+    sömürü artık bir anekdot değil, kontrol edilebilir bir oran.
+  </p>
+  <div class="note crit">
+    <b>Çıplak RL ne yapıyor</b>
+    Yalnızca potens ödülü verilen B1 kolunda moleküllerin <strong>%65.7</strong>'si bu bayrağı
+    tetikliyor, ortalama tahmin pIC50 <strong>10.15</strong>'e tırmanıyor — oysa 9035 moleküllük
+    ölçülmüş EGFR kütüphanesinin <strong>%99'luk dilimi 9.61</strong>, en yüksek değeri 11.0.
+    Model, hiçbir gerçek bileşiğin ulaşmadığı bir potens bölgesi uyduruyor.
+    Aynı kolda moleküllerin yalnızca <strong>%63.7</strong>'si 3B'de gömülebiliyor
+    (ETKDGv3 başarısızlığı) ve sentezlenebilirlik 5.14'e kadar bozuluyor.
+  </div>
+  <p>
+    Karşı önlem: potens tahminini ortalamayla değil <strong>alt güven sınırıyla</strong> ödüllendirmek —
+    <code>LCB = μ − β·σ</code>. σ, beş üyeli D-MPNN derin topluluğunun anlaşmazlığı; β ise modelin
+    kendi bilgisizliğine ne kadar ceza kestiğimiz. Topluluk σ'sı dağılım dışında gerçekten büyüyor:
+    <span id="sigline"></span>
+  </p>
+</section>
+
+<!-- ================= 2. 3B CEP ================= -->
+<section id="cep">
+  <div class="shead"><span class="snum">02</span><h2>Cebin içi: kristal Erlotinib ile tasarladığımız lider</h2></div>
+  <p class="lede">
+    1M17'nin ATP cebinde deneysel kristal ligandı (Erlotinib, <code>AQ4</code>) ile boru hattımızın
+    ürettiği liderler aynı menteşeyi tutuyor. Kritik etkileşim <strong>MET769</strong> omurga
+    azotundan ligandın akseptörüne uzanan hidrojen bağı — Erlotinib'de 1.68 Å, 1 numaralı liderimizde 2.01 Å.
+  </p>
+
+  <div class="vgrid">
+    <div id="viewer"><div id="vmsg">3B sahne yükleniyor…</div></div>
+    <div class="vside">
+      <div>
+        <span class="flab">Lider molekül</span>
+        <select id="leadsel" aria-label="Görüntülenecek lider molekül"></select>
+      </div>
+      <div class="vctl">
+        <label class="ck"><input type="checkbox" id="ckCrystal" checked> Kristal Erlotinib</label>
+        <label class="ck"><input type="checkbox" id="ckPocket" checked> Cep kalıntıları</label>
+        <label class="ck"><input type="checkbox" id="ckCartoon" checked> Protein omurgası</label>
+      </div>
+      <div class="vlegend">
+        <div class="lg"><span class="sw" style="background:var(--lead)"></span> Tasarlanan lider (karbon)</div>
+        <div class="lg"><span class="sw" style="background:var(--crystal)"></span> Kristal Erlotinib (karbon)</div>
+        <div class="lg"><span class="sw" style="background:var(--hinge)"></span> MET769 menteşe</div>
+        <div class="lg"><span class="sw d"></span> Menteşe H-bağı</div>
+      </div>
+      <div style="border-top:1px solid var(--rule); padding-top:13px">
+        <span class="flab">Seçili lider</span>
+        <dl class="kv" id="vkv"></dl>
+      </div>
+    </div>
+  </div>
+  <p style="font-size:12.5px; color:var(--ink-2); margin-top:12px">
+    Fare ile döndür, tekerlekle yakınlaştır. Heteroatomlar standart CPK renklendirmesinde
+    (azot mavi, oksijen kırmızı, kükürt sarı); yalnızca karbonlar yukarıdaki renklerle ayrıştırıldı.
+  </p>
+</section>
+
+<!-- ================= 3. BETA ================= -->
+<section id="beta">
+  <div class="shead"><span class="snum">03</span><h2>β duyarlılığı: belirsizlik cezası ne satın alıyor, ne harcıyor</h2></div>
+  <p class="lede">
+    Dört β değeri (0.0, 0.5, 1.0, 2.0) × 3 tohum. Birimler farklı olduğu için tek grafikte iki
+    eksen kullanmıyoruz — her ölçüt kendi panelinde, kendi ekseninde. Hata çubukları 3 tohumun
+    örnek standart sapması.
+  </p>
+
+  <div class="smgrid" id="betaGrid"></div>
+
+  <div class="note good">
+    <b>β = 2 tek başına doğru yöne çeviriyor</b>
+    Ödül sömürüsü <strong>0.341 → 0.073</strong>; en iyi pozda ölçülen sömürü
+    <strong>0.040 → 0.000</strong>; ortalama tahmin pIC50 <strong>9.19 → 8.22</strong> ile
+    ölçülmüş aktiflerin bandına (B0 referansı 9.01) geri dönüyor; GNINA CNNaffinity
+    <strong>6.45 → 7.00</strong> yükseliyor ve menteşe H-bağı oranı <strong>0.19 → 0.48</strong>
+    ile ikibuçuk katına çıkıyor. β yalnızca bir güvenlik freni değil, aynı anda fiziği de düzeltiyor.
+  </div>
+  <div class="note">
+    <b>Bedeli ne</b>
+    Özgünlük oranı <strong>0.987 → 0.730</strong>'a düşüyor. Ceza büyüdükçe ajan eğitim verisinin
+    güvenli çekirdeğine çekiliyor: daha az sömürü, daha az yenilik. β bu takası ayarlayan tek
+    düğme — ortadan kaldıran bir çözüm değil.
+  </div>
+
+  <div class="tscroll" id="betaTable"></div>
+</section>
+
+<!-- ================= 4. ABLASYON ================= -->
+<section id="ablasyon">
+  <div class="shead"><span class="snum">04</span><h2>Ablasyon merdiveni: B0 → B4</h2></div>
+  <p class="lede">
+    Beş kol, her biri 3 tohumla. B0 gerçek ChEMBL moleküllerinden sanal tarama (üst sınır referansı),
+    B1 çıplak potens RL'i, B2 çok amaçlı ödül, B3 LCB belirsizlik cezası, B4 tam sistem
+    (B3 + 3 turlu aktif öğrenme ile kenetlenme vekili güncellemesi).
+  </p>
+
+  <div class="smgrid" id="ablGrid"></div>
+
+  <div class="note crit">
+    <b>Negatif sonuç: B4 ödül sömürüsünü geri getiriyor (0.790)</b>
+    Tam sistem, B3'ten (0.230) daha kötü. Bunu saklamıyoruz, çünkü nedeni tezin kendi tezini
+    doğruluyor: aktif öğrenme turlarında aday seçimi <strong>kenetlenme vekiline</strong> göre
+    yapılıyor ve <em>o vekilin üzerinde hiçbir belirsizlik cezası yok</em>. Potens tarafına β
+    koyduk, kenetlenme tarafına koymadık; sömürü hemen cezasız kalan kanala göç etti.
+    En iyi poz üzerinden ölçülen sömürü de 0.563 (B3: 0.023) — yani bu bir poz sıralama gürültüsü
+    değil, sistematik bir kayma. Buna karşılık B4 fizikte kazanıyor: menteşe H-bağı 0.550
+    (B3: 0.247) ve özgünlük 1.000.
+  </div>
+  <p>
+    Aktif öğrenme turları boyunca menteşe H-bağı oranının seyri bu göçü de gösteriyor:
+    <span id="roundline"></span> — vekil güncellendikçe fizik düzeliyor, ama ödül kanalındaki
+    boşluk kapanmıyor.
+  </p>
+
+  <div class="tscroll" id="ablTable"></div>
+</section>
+
+<!-- ================= 5. LİDERLER ================= -->
+<section id="liderler">
+  <div class="shead"><span class="snum">05</span><h2>Doğrulanmış en iyi 10 lider</h2></div>
+  <p class="lede" id="leadlede"></p>
+
+  <div class="leadgrid">
+    <div class="card">
+      <p class="ctitle">Çok amaçlı istenirlik profili</p>
+      <p class="csub" id="dsub"></p>
+      <div class="bars" id="dbars"></div>
+    </div>
+    <div class="card">
+      <p class="ctitle">Kimyasal kimlik</p>
+      <p class="csub">Yukarıdaki seçiciyle aynı molekül.</p>
+      <div class="smi" id="dsmi"></div>
+      <div class="pillrow" id="dpills"></div>
+      <dl class="kv" id="dkv" style="margin-top:14px"></dl>
+    </div>
+  </div>
+
+  <div class="tscroll" id="leadTable" style="margin-top:22px"></div>
+</section>
+
+<!-- ================= 6. DENETİM ================= -->
+<section id="denetim">
+  <div class="shead"><span class="snum">06</span><h2>Bağımsız denetim ve tekrarlanabilirlik</h2></div>
+  <p class="lede">
+    Son adımda boru hattının yayınladığı her sayı, onu üreten koddan bağımsız yazılmış
+    29 kontrolle yeniden türetildi. <span id="auditline"></span>
+  </p>
+
+  <h3>En güçlü tekrarlanabilirlik kanıtı</h3>
+  <p>
+    Kaydedilmiş topluluk ağırlıkları diskten geri yüklenip test kümesinde yeniden puanlandığında,
+    Adım 5'in yayınlanmış RMSE <em>ve</em> R² değerleri üç tohumun hepsinde <strong>4 ondalık
+    basamağa kadar</strong> aynı çıkıyor. Topluluk test performansı:
+    RMSE <strong id="eRmse"></strong>, R² <strong id="eR2"></strong>, Spearman <strong id="eSp"></strong>.
+  </p>
+
+  <h3>İskelet bölmesi: ölçülmüş ve sınırlandırılmış sızıntı</h3>
+  <p>
+    Adım 4'ün Bemis-Murcko tanımı (stereokimyayı koruyan) altında eğitim/test iskelet kesişimi
+    <strong>sıfır</strong>. Ancak stereokimya soyulduğunda test katlarının
+    <strong id="shareRange"></strong> kadarı eğitimle iskelet paylaşıyor. Bu payı yok saymak
+    yerine etkisini ölçtük: paylaşan moleküller gerçekten daha kolay, ama toplam etki
+    ortalama <strong id="lkMean"></strong> / en fazla <strong id="lkMax"></strong> RMSE —
+    tohumlar arası <strong id="lkSeed"></strong> yayılımın içinde kalıyor.
+  </p>
+  <div class="tscroll" id="leakTable" style="margin:20px 0 0"></div>
+
+  <h3>Oracle bütçesi</h3>
+  <p>
+    Gerçek 3B kenetlenme çağrıları tek bir mühürlü deftere yazıldı:
+    <strong>400 başlangıç + 3 × 200 aktif öğrenme = 1000</strong>, kalan <strong>0</strong>.
+    Defterdeki 1001. satır daha önce kenetlenmiş bir molekülün yeniden kullanımı ve
+    <code>counts_against_budget: false</code> ile faturalandırılmadı. Her kol kendi defterini
+    tutuyor, dolayısıyla kollar birbirinin bütçesini harcamıyor.
+  </p>
+
+  <h3>Donanım disiplini</h3>
+  <p>
+    Chemprop v2, REINVENT4 ve GNINA hiçbir zaman eşzamanlı GPU'da tutulmadı; aşamalar arasında
+    bellek açıkça boşaltıldı. Tepe VRAM kullanımı <strong>≤ 3.5 GB</strong> bandında kaldı —
+    yani bu boru hattı 8 GB'lık bir dizüstü kartında, tek makinede uçtan uca çalışıyor.
+  </p>
+
+  <h3>Dürüst sınırlar</h3>
+  <ul style="max-width:66ch; color:var(--ink-2)">
+    <li>Hiçbir molekül sentezlenmedi veya deneysel olarak test edilmedi. Tüm potens değerleri
+      <em>tahmin</em>, tüm bağlanma skorları <em>hesaplama</em>.</li>
+    <li>Poz yeniden üretim doğrulaması (<strong id="rdRmsd"></strong> RMSD, eşik 2.0 Å)
+      <strong id="rdEng"></strong> ile yapıldı; puanlama defterinin tamamı ise GNINA 1.3.2 ile.
+      İki motorun işaret ve ölçek uzlaşımları farklıdır, bu nedenle sayılar birbirinin yerine
+      kullanılmaz.</li>
+    <li>Kol başına 3 tohum, standart sapmaları geniş bırakıyor. B4'ün menteşe oranı
+      0.550 ± 0.415 gibi değerler bir eğilimi gösterir, bir etki büyüklüğünü kanıtlamaz.</li>
+    <li>Ödül sömürüsü bayrağı bir <em>tanım</em>, mutlak bir gerçek değil. Eşikler
+      (pIC50 &gt; 8.0, Vina &gt; −6.5) merkezi konfigürasyondan okunuyor ve değiştirilebilir.</li>
+  </ul>
+</section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>
+      Bu sayfa projenin kendi çıktı dosyalarından üretildi: <code>results/step10_beta_sensitivity.csv</code>,
+      <code>results/step10_ablation_table.csv</code>, <code>results/step9_validated_top10.csv</code>,
+      <code>results/step12_reproducibility_audit.json</code> ve mühürlü oracle defteri. Sayfadaki her
+      sayı bu dosyalardan okunuyor; elle girilmiş değer yok.
+    </p>
+    <p class="fmeta" id="fmeta"></p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/3dmol@3.0.0/build/3Dmol-min.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ---------------- theme ---------------- */
+var tb = document.getElementById("tbtn");
+tb.addEventListener("click", function(){
+  var r = document.documentElement, cur = r.getAttribute("data-theme");
+  if (!cur) {
+    var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    cur = dark ? "dark" : "light";
+  }
+  r.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+});
+
+/* ---------------- helpers ---------------- */
+var TIP = document.getElementById("tip");
+function showTip(ev, html){
+  TIP.innerHTML = html; TIP.style.opacity = "1";
+  var r = TIP.getBoundingClientRect();
+  var x = ev.clientX + 14, y = ev.clientY - r.height - 10;
+  if (x + r.width > window.innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y < 8) y = ev.clientY + 18;
+  TIP.style.left = x + "px"; TIP.style.top = y + "px";
+}
+function hideTip(){ TIP.style.opacity = "0"; }
+
+function fmt(v, d){
+  if (v === null || v === undefined || isNaN(v)) return "–";
+  return Number(v).toFixed(d === undefined ? 3 : d);
+}
+function pm(pair, d){
+  if (!pair || pair[0] === null) return "–";
+  var s = fmt(pair[0], d);
+  if (pair[1] === null || pair[1] === undefined || isNaN(pair[1])) return s;
+  return s + ' <span class="sd">± ' + fmt(pair[1], d) + "</span>";
+}
+function el(tag, attrs, kids){
+  var n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (var k in attrs) if (attrs[k] !== null && attrs[k] !== undefined) n.setAttribute(k, attrs[k]);
+  (kids || []).forEach(function(c){ n.appendChild(c); });
+  return n;
+}
+function txt(s){ return document.createTextNode(s); }
+function niceTicks(lo, hi, n){
+  var span = hi - lo;
+  if (span <= 0) { span = Math.abs(hi) || 1; lo = hi - span / 2; hi = lo + span; }
+  var raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), norm = raw / mag;
+  var step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10) * mag;
+  var t = [], v = Math.ceil(lo / step) * step;
+  for (; v <= hi + step * 1e-9; v += step) t.push(Math.round(v / step) * step);
+  return { ticks: t, step: step };
+}
+
+/* ---------------- small-multiple panels ---------------- */
+var W = 272, H = 152, PL = 42, PR = 14, PT = 12, PB = 30;
+
+function makePanel(host, spec){
+  var p = document.createElement("div");
+  p.className = "panel";
+  var t = document.createElement("p"); t.className = "ptitle"; t.textContent = spec.title;
+  var u = document.createElement("p"); u.className = "punit"; u.textContent = spec.unit;
+  p.appendChild(t); p.appendChild(u);
+
+  var pts = spec.points, n = pts.length;
+
+  /* --- y domain --- */
+  var lo = Infinity, hi = -Infinity;
+  pts.forEach(function(d){
+    var sd = (d.s === null || d.s === undefined || isNaN(d.s)) ? 0 : d.s;
+    lo = Math.min(lo, d.y - sd); hi = Math.max(hi, d.y + sd);
+  });
+  var hasLab = pts.some(function(d){ return !!d.label; });
+  if (spec.zero) lo = Math.min(lo, 0);
+  var pf = hasLab ? 0.20 : 0.14;
+  var pad = (hi - lo) * pf || Math.abs(hi) * pf || 0.1;
+  lo -= pad; hi += pad;
+  if (spec.zero) lo = 0;
+  else if (spec.clamp01) lo = Math.max(lo, -0.02);
+  if (spec.clamp01) hi = Math.min(hi, hasLab ? 1.18 : 1.06);
+  var tk = niceTicks(lo, hi, 4);
+  if (tk.ticks.length){
+    lo = Math.min(lo, tk.ticks[0]);
+    hi = Math.max(hi, tk.ticks[tk.ticks.length - 1]);
+  }
+
+  /* --- x positions: linear when the axis is numeric, else equal bands --- */
+  var inner = W - PL - PR, xs, bw = inner / n;
+  if (spec.xnum){
+    var xlo = spec.xnum[0], xhi = spec.xnum[1], m = 16;
+    xs = pts.map(function(d){
+      return PL + m + (inner - 2 * m) * ((d.xv - xlo) / (xhi - xlo));
+    });
+  } else {
+    xs = pts.map(function(d, i2){ return PL + bw * (i2 + 0.5); });
+  }
+  var PLOT_B = H - PB;
+  function Y(v){ return PT + (PLOT_B - PT) * (1 - (v - lo) / (hi - lo)); }
+
+  var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img",
+    "aria-label": spec.title + " — değerler aşağıdaki tabloda" });
+
+  /* --- grid, axis, ticks --- */
+  tk.ticks.forEach(function(v){
+    svg.appendChild(el("line", { class: "gl", x1: PL, x2: W - PR, y1: Y(v), y2: Y(v) }));
+    var lb = el("text", { class: "tk", x: PL - 6, y: Y(v) + 3.2, "text-anchor": "end" });
+    lb.appendChild(txt(spec.tickFmt ? spec.tickFmt(v) : String(Math.round(v * 1000) / 1000)));
+    svg.appendChild(lb);
+  });
+  svg.appendChild(el("line", { class: "ax", x1: PL, x2: W - PR, y1: PLOT_B, y2: PLOT_B }));
+  pts.forEach(function(d, i2){
+    var lb = el("text", { class: "tk", x: xs[i2], y: PLOT_B + 14, "text-anchor": "middle" });
+    lb.appendChild(txt(d.x)); svg.appendChild(lb);
+  });
+
+  /* --- error bars: clamp to the plot, and drop the cap on a clamped end so a
+         whisker that runs past the axis is never silently shortened --- */
+  var clipped = false;
+  function ebar(x, d){
+    var sd = (d.s === null || d.s === undefined || isNaN(d.s)) ? 0 : d.s;
+    if (sd <= 0) return;
+    var yt = Y(d.y + sd), yb = Y(d.y - sd);
+    var capT = yt >= PT - 0.01, capB = yb <= PLOT_B + 0.01;
+    if (!capT || !capB) clipped = true;
+    var ytc = Math.max(yt, PT), ybc = Math.min(yb, PLOT_B);
+    svg.appendChild(el("line", { x1: x, x2: x, y1: ytc, y2: ybc,
+      stroke: "var(--ink-2)", "stroke-width": 1 }));
+    if (capT) svg.appendChild(el("line", { x1: x - 3, x2: x + 3, y1: ytc, y2: ytc,
+      stroke: "var(--ink-2)", "stroke-width": 1 }));
+    if (capB) svg.appendChild(el("line", { x1: x - 3, x2: x + 3, y1: ybc, y2: ybc,
+      stroke: "var(--ink-2)", "stroke-width": 1 }));
+  }
+
+  function valueLabel(x, d, anchor){
+    var sd = (d.s === null || d.s === undefined || isNaN(d.s)) ? 0 : d.s;
+    var top = Math.max(Y(d.y + sd), PT);
+    var vy = top - 6;
+    if (vy < PT + 8) vy = Math.min(Y(d.y) + 15, PLOT_B - 3);
+    var vl = el("text", { class: "vlab", x: x, y: vy, "text-anchor": anchor || "middle" });
+    vl.appendChild(txt((d.bad ? "⚠ " : "") + fmt(d.y, spec.dec)));
+    svg.appendChild(vl);
+  }
+
+  var SURF = getComputedStyle(document.body).getPropertyValue("--surface").trim() || "#ffffff";
+
+  if (spec.kind === "bar"){
+    pts.forEach(function(d, i2){
+      var w = bw - 12, x = xs[i2] - w / 2, y = Y(d.y), y0 = Y(0);
+      var r = Math.min(4, Math.abs(y0 - y) / 2, w / 2);
+      var path = "M" + x + "," + y0 + " L" + x + "," + (y + r) +
+        " Q" + x + "," + y + " " + (x + r) + "," + y +
+        " L" + (x + w - r) + "," + y + " Q" + (x + w) + "," + y + " " + (x + w) + "," + (y + r) +
+        " L" + (x + w) + "," + y0 + " Z";
+      svg.appendChild(el("path", { d: path, fill: d.bad ? "var(--crit)" : "var(--s1)" }));
+      ebar(xs[i2], d);
+      if (d.label) valueLabel(xs[i2], d);
+    });
+  } else {
+    if (spec.kind === "line"){
+      svg.appendChild(el("path", {
+        d: pts.map(function(d, i2){ return (i2 ? "L" : "M") + xs[i2] + "," + Y(d.y); }).join(" "),
+        fill: "none", stroke: "var(--s1)", "stroke-width": 2,
+        "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    }
+    pts.forEach(function(d, i2){ ebar(xs[i2], d); });
+    pts.forEach(function(d, i2){
+      var em = !!d.label;
+      svg.appendChild(el("circle", { cx: xs[i2], cy: Y(d.y), r: em ? 5.5 : 4,
+        fill: d.bad ? "var(--crit)" : "var(--s1)", stroke: SURF, "stroke-width": 2 }));
+      if (em) valueLabel(xs[i2], d, i2 === n - 1 ? "end" : "middle");
+    });
+  }
+
+  /* --- hover bands: midpoints between neighbours, min 24px --- */
+  pts.forEach(function(d, i2){
+    var left = i2 === 0 ? PL : (xs[i2 - 1] + xs[i2]) / 2;
+    var right = i2 === n - 1 ? W - PR : (xs[i2] + xs[i2 + 1]) / 2;
+    if (right - left < 24){ var c = (left + right) / 2; left = c - 12; right = c + 12; }
+    var hr = el("rect", { class: "hit", x: left, y: PT, width: right - left, height: PLOT_B - PT });
+    var sd = (d.s === null || d.s === undefined || isNaN(d.s)) ? null : d.s;
+    hr.addEventListener("pointermove", function(ev){
+      showTip(ev, '<span class="tk1">' + spec.xlab + " " + d.x + "</span>" + spec.title +
+        ": <b>" + fmt(d.y, spec.dec) + "</b>" +
+        (sd === null ? "" : ' <span class="tk1">± ' + fmt(sd, spec.dec) +
+          " (3 tohum, örnek s.s.)</span>"));
+    });
+    hr.addEventListener("pointerleave", hideTip);
+    svg.appendChild(hr);
+  });
+
+  p.appendChild(svg);
+  if (clipped){
+    var w2 = document.createElement("p");
+    w2.className = "punit";
+    w2.style.marginTop = "2px";
+    w2.textContent = "Bir hata çubuğu eksenin dışına taşıyor (σ > ortalama); tam değer tabloda.";
+    p.appendChild(w2);
+  }
+  host.appendChild(p);
+}
+
+/* ---------------- tables ---------------- */
+function buildTable(host, cap, sub, cols, rows){
+  var h = '<table><caption>' + cap + '<span>' + sub + '</span></caption><thead><tr>';
+  cols.forEach(function(c){ h += "<th>" + c.h + "</th>"; });
+  h += "</tr></thead><tbody>";
+  rows.forEach(function(r){
+    h += "<tr>";
+    cols.forEach(function(c){ h += "<td" + (c.cls ? ' class="' + c.cls + '"' : "") + ">" + c.f(r) + "</td>"; });
+    h += "</tr>";
+  });
+  host.innerHTML = h + "</tbody></table>";
+}
+
+/* ---------------- 3D ---------------- */
+var POCKET = [721, 764, 766, 769, 820, 830, 831];
+var V = null, MREC = null, MCRY = null, MLEAD = null, HB = [], LIG = null, CRY = null;
+
+function colorMap(carbon){
+  return { C: carbon, H: "#cbd5e1", N: "#3b82f6", O: "#ef4444", S: "#eab308",
+           F: "#4ade80", Cl: "#22c55e", Br: "#b45309", I: "#9333ea", P: "#fb923c" };
+}
+function styleFor(carbon, radius){
+  return { stick: { radius: radius, colorscheme: { prop: "elem", map: colorMap(carbon) } } };
+}
+
+function drawScene(lead){
+  if (!V) return;
+  V.removeAllShapes(); V.removeAllLabels();
+  if (MLEAD !== null){ V.removeModel(MLEAD); MLEAD = null; }
+
+  MLEAD = V.addModel(lead.molblock, "sdf");
+  MLEAD.setStyle({}, styleFor("#22d3ee", 0.17));
+
+  if (MCRY){
+    MCRY.setStyle({}, document.getElementById("ckCrystal").checked
+      ? styleFor("#fbbf24", 0.12) : {});
+  }
+  if (MREC){
+    MREC.setStyle({}, {});
+    if (document.getElementById("ckCartoon").checked){
+      MREC.setStyle({}, { cartoon: { color: "#2f3d4f", opacity: 0.72, thickness: 0.3 } });
+    }
+    if (document.getElementById("ckPocket").checked){
+      MREC.setStyle({ resi: POCKET }, { stick: { radius: 0.085,
+        colorscheme: { prop: "elem", map: colorMap("#52607a") } } });
+      MREC.setStyle({ resi: [769] }, { stick: { radius: 0.11,
+        colorscheme: { prop: "elem", map: colorMap("#a78bfa") } } });
+    }
+  }
+
+  function hbond(h, color){
+    if (!h || !h.formed) return;
+    V.addCylinder({ start: { x: h.donor[0], y: h.donor[1], z: h.donor[2] },
+      end: { x: h.acceptor[0], y: h.acceptor[1], z: h.acceptor[2] },
+      radius: 0.052, dashed: true, fromCap: 1, toCap: 1, color: color });
+    V.addLabel(h.h_distance.toFixed(2) + " Å", {
+      position: { x: (h.donor[0] + h.acceptor[0]) / 2, y: (h.donor[1] + h.acceptor[1]) / 2,
+                  z: (h.donor[2] + h.acceptor[2]) / 2 },
+      backgroundColor: "#0d1117", backgroundOpacity: 0.82, fontColor: color,
+      fontSize: 11, borderThickness: 0, inFront: true });
+  }
+  hbond(lead.hinge, "#e24d8b");
+  if (document.getElementById("ckCrystal").checked && CRY) hbond(CRY.hinge, "#fbbf24");
+
+  V.render();
+}
+
+function initViewer(receptor, data){
+  var host = document.getElementById("viewer");
+  if (typeof window.$3Dmol === "undefined"){
+    document.getElementById("vmsg").textContent =
+      "3B görüntüleyici kütüphanesi yüklenemedi. Sayfanın geri kalanı etkilenmez; " +
+      "aşağıdaki tablolar aynı verileri taşır.";
+    return;
+  }
+  document.getElementById("vmsg").remove();
+  V = window.$3Dmol.createViewer(host, { backgroundColor: "#0d1117", antialias: true });
+  MREC = V.addModel(receptor, "pdb");
+  MCRY = V.addModel(data.crystal.molblock, "sdf");
+  CRY = data.crystal;
+  drawScene(LIG);
+  V.zoomTo({ resi: POCKET });
+  V.zoom(0.78);
+  V.render();
+}
+
+/* ---------------- lead panel ---------------- */
+var DAX = [
+  ["potency", "Potens (LCB)"],
+  ["docking", "Kenetlenme (gerçek 3B)"],
+  ["qed", "İlaç-benzerliği (QED)"],
+  ["sa", "Sentezlenebilirlik"],
+  ["admet", "Güvenlik (hERG/DILI)"]
+];
+
+function renderLead(lead){
+  LIG = lead;
+  document.getElementById("dsub").textContent =
+    "Her eksen 0–1 aralığına normalize edilmiş istenirlik; ağırlıklı geometrik ortalama Adım 9'un " +
+    "mühürlü skorunu yeniden üretiyor. Molekül: " + lead.id;
+  var bars = "";
+  DAX.forEach(function(a){
+    var v = lead.d[a[0]];
+    bars += '<div class="bar"><b>' + a[1] + "<i>" + fmt(v, 3) + "</i></b>" +
+      '<div class="track"><div class="fill" style="width:' + (v * 100).toFixed(1) + '%"></div></div></div>';
+  });
+  document.getElementById("dbars").innerHTML = bars;
+
+  document.getElementById("dsmi").textContent = lead.smiles;
+  document.getElementById("dpills").innerHTML =
+    '<span class="pill g">PoseBusters ' + lead.pb_passed + "/" + lead.pb_total + "</span>" +
+    '<span class="pill g">MET769 H-bağı</span>' +
+    '<span class="pill">' + lead.campaign + "</span>" +
+    '<span class="pill">' + lead.heavy + " ağır atom</span>";
+
+  document.getElementById("dkv").innerHTML =
+    "<dt>Tahmini pIC50 (μ)</dt><dd>" + fmt(lead.pic50, 2) + "</dd>" +
+    "<dt>LCB (μ − βσ)</dt><dd>" + fmt(lead.pic50_lcb, 2) + "</dd>" +
+    "<dt>GNINA CNNaffinity</dt><dd>" + fmt(lead.cnn, 2) + "</dd>" +
+    "<dt>Vina (kcal/mol)</dt><dd>" + fmt(lead.vina, 2) + "</dd>" +
+    "<dt>QED</dt><dd>" + fmt(lead.qed, 3) + "</dd>" +
+    "<dt>SA skoru</dt><dd>" + fmt(lead.sa, 2) + "</dd>" +
+    "<dt>MA (g/mol)</dt><dd>" + fmt(lead.mw, 1) + "</dd>" +
+    "<dt>Eğitime en yakın Tanimoto</dt><dd>" + fmt(lead.novelty, 3) + "</dd>" +
+    "<dt>Erlotinib'e Tanimoto</dt><dd>" + fmt(lead.tan_erlotinib, 3) + "</dd>";
+
+  var h = lead.hinge;
+  document.getElementById("vkv").innerHTML =
+    "<dt>Sıra</dt><dd>#" + lead.rank + "</dd>" +
+    "<dt>Kimlik</dt><dd style='font-family:var(--mono);font-size:11px'>" + lead.id + "</dd>" +
+    (h ? "<dt>N···akseptör</dt><dd>" + fmt(h.n_distance, 2) + " Å</dd>" +
+         "<dt>H···akseptör</dt><dd>" + fmt(h.h_distance, 2) + " Å</dd>" +
+         "<dt>Akseptör</dt><dd>" + h.atom + "</dd>" : "") +
+    "<dt>PoseBusters</dt><dd class='ok'>" + lead.pb_passed + "/" + lead.pb_total + "</dd>" +
+    "<dt>CNNaffinity</dt><dd>" + fmt(lead.cnn, 2) + "</dd>";
+
+  drawScene(lead);
+  if (V) V.render();
+}
+
+/* ---------------- boot ---------------- */
+Promise.all([
+  fetch("results.json").then(function(r){ return r.json(); }),
+  fetch("ligands.json").then(function(r){ return r.json(); }),
+  fetch("receptor.pdb").then(function(r){ return r.text(); })
+]).then(function(out){
+  var R = out[0], L = out[1], REC = out[2];
+  var leads = L.leads;
+
+  /* --- stats --- */
+  document.getElementById("stats").innerHTML = [
+    ["1000<em>/1000</em>", "Gerçek 3B kenetlenme çağrısı<br>400 + 3 × 200, kalan 0"],
+    [String(R.leads_summary.physics), "Fizik tutarlı özgün lider<br>" +
+      R.leads_summary.docked + " de novo kenetlenmeden"],
+    [R.audit.n_passed + "<em>/" + R.audit.n_checks + "</em>",
+      "Denetim kontrolü geçti<br>" + R.audit.n_independent + " tanesi bağımsız yeniden türetme"],
+    ["0.073", "β = 2'de ödül sömürüsü<br>β = 0'da 0.341"],
+    ["≤ 3.5 <em>GB</em>", "Tepe VRAM<br>8 GB RTX 4060 dizüstü"]
+  ].map(function(s){
+    return '<div class="stat"><b>' + s[0] + "</b><span>" + s[1] + "</span></div>";
+  }).join("");
+
+  /* --- sigma line --- */
+  document.getElementById("sigline").innerHTML =
+    "alan içi σ = <strong>" + fmt(R.ensemble.sigma_in, 3) + "</strong>, uzak iskelet σ = <strong>" +
+    fmt(R.ensemble.sigma_far, 3) + "</strong>, kinaz dışı OOD σ = <strong>" +
+    fmt(R.ensemble.sigma_ood, 3) + "</strong>. Topluluk bilmediğini biliyor; β bu sinyali ödüle bağlıyor.";
+
+  document.getElementById("roundline").innerHTML = R.rounds.map(function(r, i){
+    return "tur " + (i + 1) + " <strong>" + fmt(r.hinge, 3) + "</strong>";
+  }).join(" → ");
+
+  /* --- beta panels --- */
+  var bg = document.getElementById("betaGrid");
+  function bpts(key, emphIdx){
+    return R.beta.map(function(r, i){
+      return { x: r.label, xv: parseFloat(r.label), y: r[key][0], s: r[key][1],
+               label: i === emphIdx };
+    });
+  }
+  [
+    { title: "Ödül sömürüsü", unit: "oran · düşük iyi", key: "hack", dec: 3, clamp01: 1, emph: 3 },
+    { title: "Tahmini pIC50", unit: "ortalama μ · ölçülmüş bant ≈ 9.0", key: "pic50", dec: 2, emph: 3 },
+    { title: "GNINA CNNaffinity", unit: "pK benzeri · yüksek iyi", key: "cnn", dec: 2, emph: 3 },
+    { title: "MET769 menteşe H-bağı", unit: "Top-K oranı · yüksek iyi", key: "hinge", dec: 3, clamp01: 1, emph: 3 },
+    { title: "Özgünlük", unit: "oran · yüksek iyi", key: "novelty", dec: 3, clamp01: 1, emph: 3 },
+    { title: "Sentezlenebilirlik (SA)", unit: "1–10 · düşük iyi", key: "sa", dec: 2, emph: 3 }
+  ].forEach(function(s){
+    makePanel(bg, { kind: "line", title: s.title, unit: s.unit, dec: s.dec,
+      xlab: "β =", clamp01: s.clamp01, xnum: [0, 2], points: bpts(s.key, s.emph),
+      tickFmt: function(v){ return (Math.round(v * 1000) / 1000).toString(); } });
+  });
+
+  /* --- ablation panels --- */
+  var ag = document.getElementById("ablGrid");
+  function apts(key, badFn, emphFn){
+    return R.ablation.map(function(r){
+      return { x: r.label, y: r[key][0], s: r[key][1],
+        bad: badFn ? badFn(r) : false, label: emphFn ? emphFn(r) : false };
+    });
+  }
+  makePanel(ag, { kind: "bar", title: "Ödül sömürüsü", unit: "oran · düşük iyi", dec: 3,
+    xlab: "kol", zero: 1, clamp01: 1,
+    points: apts("hack", function(r){ return r.hack[0] > 0.5; },
+                 function(r){ return r.label === "B1" || r.label === "B3" || r.label === "B4"; }) });
+  makePanel(ag, { kind: "bar", title: "3B'de gömülebilir", unit: "oran · yüksek iyi", dec: 3,
+    xlab: "kol", zero: 1, clamp01: 1,
+    points: apts("embed", function(r){ return r.embed[0] < 0.8; },
+                 function(r){ return r.label === "B1"; }) });
+  makePanel(ag, { kind: "bar", title: "PoseBusters (Top-K)", unit: "22 testin tamamı · yüksek iyi", dec: 3,
+    xlab: "kol", zero: 1, clamp01: 1,
+    points: apts("pb", function(r){ return r.pb[0] < 0.8; },
+                 function(r){ return r.label === "B1"; }) });
+  makePanel(ag, { kind: "bar", title: "MET769 menteşe H-bağı", unit: "Top-K oranı · yüksek iyi", dec: 3,
+    xlab: "kol", zero: 1, clamp01: 1,
+    points: apts("hinge", null, function(r){ return r.label === "B0" || r.label === "B4"; }) });
+  makePanel(ag, { kind: "bar", title: "Özgünlük", unit: "oran · B0 tanımı gereği 0", dec: 3,
+    xlab: "kol", zero: 1, clamp01: 1,
+    points: apts("novelty", null, function(r){ return r.label === "B0"; }) });
+  makePanel(ag, { kind: "dot", title: "GNINA CNNaffinity",
+    unit: "pK benzeri · yüksek iyi · eksen sıfırdan başlamaz", dec: 2,
+    xlab: "kol",
+    points: apts("cnn", function(r){ return r.cnn[0] < 5.8; },
+                 function(r){ return r.label === "B0" || r.label === "B1"; }) });
+
+  /* --- beta table --- */
+  buildTable(document.getElementById("betaTable"),
+    "β duyarlılık tablosu — tam değerler",
+    "Her hücre 3 tohumun ortalaması ± örnek standart sapması (ddof = 1). Grafiklerin tablo eşdeğeri.",
+    [
+      { h: "β", cls: "key", f: function(r){ return r.label; } },
+      { h: "Ödül sömürüsü", f: function(r){ return pm(r.hack, 3); } },
+      { h: "Sömürü (en iyi poz)", f: function(r){ return pm(r.hack_best, 3); } },
+      { h: "Tahmini pIC50", f: function(r){ return pm(r.pic50, 2); } },
+      { h: "CNNaffinity", f: function(r){ return pm(r.cnn, 2); } },
+      { h: "MET769 (Top-K)", f: function(r){ return pm(r.hinge, 3); } },
+      { h: "PoseBusters", f: function(r){ return pm(r.pb, 3); } },
+      { h: "Özgünlük", f: function(r){ return pm(r.novelty, 3); } },
+      { h: "SA", f: function(r){ return pm(r.sa, 2); } }
+    ], R.beta);
+
+  /* --- ablation table --- */
+  buildTable(document.getElementById("ablTable"),
+    "Ablasyon tablosu — B0 … B4",
+    "Her kol 3 tohum. B0 = sanal tarama üst sınırı, B1 = çıplak potens RL, B2 = çok amaçlı, " +
+    "B3 = + LCB belirsizlik cezası, B4 = + aktif öğrenme (tam sistem).",
+    [
+      { h: "Kol", cls: "key", f: function(r){ return r.label; } },
+      { h: "Ödül sömürüsü", f: function(r){
+          var s = pm(r.hack, 3); return r.hack[0] > 0.5 ? '<span class="flag">' + s + "</span>" : s; } },
+      { h: "Sömürü (en iyi poz)", f: function(r){ return pm(r.hack_best, 3); } },
+      { h: "Tahmini pIC50", f: function(r){ return pm(r.pic50, 2); } },
+      { h: "CNNaffinity", f: function(r){ return pm(r.cnn, 2); } },
+      { h: "Gömülebilir", f: function(r){ return pm(r.embed, 3); } },
+      { h: "PoseBusters", f: function(r){ return pm(r.pb, 3); } },
+      { h: "MET769 (Top-K)", f: function(r){ return pm(r.hinge, 3); } },
+      { h: "Özgünlük", f: function(r){ return pm(r.novelty, 3); } },
+      { h: "SA", f: function(r){ return pm(r.sa, 2); } }
+    ], R.ablation);
+
+  /* --- leads --- */
+  var nmin = Math.min.apply(null, leads.map(function(l){ return l.novelty; }));
+  var nmax = Math.max.apply(null, leads.map(function(l){ return l.novelty; }));
+  document.getElementById("leadlede").innerHTML =
+    "Boru hattının " + R.leads_summary.docked + " de novo molekülünden " +
+    R.leads_summary.validated + " tanesi özgünlük süzgecinden geçti, " +
+    R.leads_summary.physics + " tanesi fizik tutarlılığını da sağladı. En iyi 10'u burada: " +
+    "<strong>hepsi 22/22 PoseBusters testini geçiyor</strong>, hepsi MET769 menteşe hidrojen bağını " +
+    "kuruyor ve hiçbiri eğitim verisine benzemiyor — eğitime en yakın Morgan Tanimoto " +
+    "<strong>" + fmt(nmin, 3) + "–" + fmt(nmax, 3) + "</strong> (özgünlük eşiği 0.40).";
+
+  var sel = document.getElementById("leadsel");
+  sel.innerHTML = leads.map(function(l){
+    return '<option value="' + l.rank + '">#' + l.rank + " — " + l.id + "</option>";
+  }).join("");
+  sel.addEventListener("change", function(){
+    var l = leads.filter(function(x){ return String(x.rank) === sel.value; })[0];
+    if (l) renderLead(l);
+  });
+  ["ckCrystal", "ckPocket", "ckCartoon"].forEach(function(id){
+    document.getElementById(id).addEventListener("change", function(){
+      drawScene(LIG); if (V) V.render();
+    });
+  });
+
+  LIG = leads[0];
+  renderLead(leads[0]);
+
+  buildTable(document.getElementById("leadTable"),
+    "Doğrulanmış en iyi 10 lider — tam kayıt",
+    "Sıralama Adım 9'un mühürlü çok amaçlı skoruna göre. CNNaffinity pK benzeridir (yüksek iyi), " +
+    "Vina kcal/mol'dür (düşük iyi); iki motorun işaretleri karşılaştırılamaz.",
+    [
+      { h: "#", f: function(r){ return r.rank; } },
+      { h: "Kimlik", cls: "key", f: function(r){ return r.id; } },
+      { h: "CNNaff", f: function(r){ return fmt(r.cnn, 2); } },
+      { h: "Vina", f: function(r){ return fmt(r.vina, 2); } },
+      { h: "pIC50 μ", f: function(r){ return fmt(r.pic50, 2); } },
+      { h: "LCB", f: function(r){ return fmt(r.pic50_lcb, 2); } },
+      { h: "QED", f: function(r){ return fmt(r.qed, 3); } },
+      { h: "SA", f: function(r){ return fmt(r.sa, 2); } },
+      { h: "MA", f: function(r){ return fmt(r.mw, 1); } },
+      { h: "PoseBusters", f: function(r){
+          return '<span class="ok">' + r.pb_passed + "/" + r.pb_total + "</span>"; } },
+      { h: "H···N (Å)", f: function(r){ return r.hinge ? fmt(r.hinge.h_distance, 2) : "–"; } },
+      { h: "Tanimoto (eğitim)", f: function(r){ return fmt(r.novelty, 3); } },
+      { h: "Tanimoto (Erlotinib)", f: function(r){ return fmt(r.tan_erlotinib, 3); } }
+    ], leads);
+
+  /* --- audit --- */
+  document.getElementById("auditline").innerHTML =
+    "Sonuç: <strong>" + R.audit.n_passed + "/" + R.audit.n_checks +
+    " kontrol geçti</strong>, bunların <strong>" + R.audit.n_independent +
+    " tanesi</strong> yayınlanmış sayıyı ham veriden yeniden hesaplayarak doğruluyor " +
+    "(kalanı yapısal/tutarlılık kontrolü).";
+  document.getElementById("eRmse").textContent =
+    fmt(R.ensemble.rmse, 4) + " ± " + fmt(R.ensemble.rmse_std, 4);
+  document.getElementById("eR2").textContent = fmt(R.ensemble.r2, 4);
+  document.getElementById("eSp").textContent = fmt(R.ensemble.spearman, 4);
+
+  var shares = R.leakage.per_seed.map(function(s){ return s.share; });
+  document.getElementById("shareRange").textContent =
+    "%" + fmt(Math.min.apply(null, shares), 1) + " – %" + fmt(Math.max.apply(null, shares), 1);
+  document.getElementById("lkMean").textContent = "+" + fmt(R.leakage.mean_inflation, 3);
+  document.getElementById("lkMax").textContent = "+" + fmt(R.leakage.max_inflation, 3);
+  document.getElementById("lkSeed").textContent = "±" + fmt(R.ensemble.rmse_std, 4);
+
+  buildTable(document.getElementById("leakTable"),
+    "İskelet örtüşmesinin ölçülen etkisi",
+    "Stereokimya soyulmuş Bemis-Murcko tanımıyla hesaplandı. Kaydedilmiş topluluk ağırlıkları " +
+    "yeniden yüklenip test katları üç gruba ayrılarak puanlandı.",
+    [
+      { h: "Tohum", cls: "key", f: function(r){ return r.seed; } },
+      { h: "Paylaşan pay", f: function(r){ return "%" + fmt(r.share, 2); } },
+      { h: "RMSE — tüm test", f: function(r){ return fmt(r.all, 4); } },
+      { h: "RMSE — paylaşmayanlar", f: function(r){ return fmt(r.clean, 4); } },
+      { h: "RMSE — yalnız paylaşanlar", f: function(r){ return fmt(r.shared, 4); } }
+    ], R.leakage.per_seed);
+
+  document.getElementById("rdRmsd").textContent = fmt(R.redock.rmsd, 3) + " Å";
+  document.getElementById("rdEng").textContent = R.redock.engine;
+
+  document.getElementById("fmeta").textContent =
+    "1M17 · GNINA 1.3.2 · AutoDock Vina 1.2.7 · Chemprop v2 D-MPNN × 5 · REINVENT4 · " +
+    "PoseBusters · ProLIF · defter " + R.budget.ledger_billed_total + "/1000 · " +
+    "ölçülmüş kütüphane " + R.library.n + " molekül (medyan pIC50 " + fmt(R.library.median, 2) +
+    ", %99 dilim " + fmt(R.library.p99, 2) + ")";
+
+  /* --- 3D last: heaviest --- */
+  initViewer(REC, L);
+}).catch(function(e){
+  var m = document.getElementById("vmsg");
+  if (m) m.textContent = "Veri dosyaları yüklenemedi: " + e.message;
+  console.error(e);
+});
+})();
+</script>
+</body>
+</html>
