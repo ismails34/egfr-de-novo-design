@@ -7,6 +7,7 @@
 *.mol2  -text
 
 *.png  binary
+*.gif  binary
 *.jpg  binary
 *.pt   binary
 *.ckpt binary
