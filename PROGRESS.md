@@ -1,6 +1,8 @@
 # Proje İlerleme ve Devir Teslim Tablosu (`PROGRESS.md`)
 
-**Güncel Durum:** `Adım 11` tamamlandı -> **Sıradaki: `Adım 12` (Claude Code)**
+**Güncel Durum:** `Adım 12` tamamlandı -> **PROJE TAMAMLANDI (12/12)**
+
+> Bağımsız tekrarlanabilirlik denetimi: **29/29 kontrol geçti**. Test paketi: **213/213**. Kâhin bütçesi: **1.000/1.000** mühürlü. Son rapor: `results/step12_final_report.md`.
 
 | Adım | Sorumlu | Durum | Özet / Çıktılar |
 | :--- | :--- | :--- | :--- |
@@ -15,7 +17,7 @@
 | **Adım 9** | Antigravity | `[x]` Tamamlandı | `PoseBusters 0.6.5` + `ProLIF 2.2.3` kuruldu; `src/validation/` ile **999 adet 3B kompleks** (`0` yeni kâhin çağrısı, bütçe `1000/1000` kilitli) denetlendi. `B4` pozlarının **`%97.0`**'si (`582/600`) tüm `PoseBusters` fiziksel testlerini geçti (`%0` sterik protein çarpışması; 18 başarısızlık gergin köprülü halka iç enerjisi). `ProLIF` yönlü `MET769.A` H-bağı: `%2.5` (Tur 1) -> **`%96.0`** (Tur 2) -> **`%80.5`** (Tur 3); `%100` yenilik (`Tanimoto ~0.19 < 0.40`). `CNN` vs `Vina` ayrışması nicel olarak çözüldü (`r(CNN, nitril)=+0.604`, `r(Vina, arka-cep)=-0.398`; `200` Murcko iskeletin `73` Butina kümesine daralması). **351** tam doğrulanmış özgün aday (**68**'i `Vina <= -6.5 kcal/mol` fizik-tutarlı) ve kemotipçe çeşitli **Top-10** 3B poz SDF (`data/structures/top10_validated_poses/`) üretildi. **128/128 test geçti.** |
 | **Adım 10** | Claude Code | `[x]` Tamamlandı | Kesintiye dayanıklı ablasyon koşucusu (`src/ablation/`) ile **24 kol** (`B0–B4 x 3 tohum` + `beta in {0, 0.5, 1, 2} x 3 tohum`) uçtan uca koşuldu; her kolun **Top-100**'ü gerçek `GNINA` ile kenetlenip `PoseBusters` + `ProLIF` ile denetlendi (**2.289 poz**, `11.1` sa kayıtlı hesap). **Ana bulgu:** ödül hilesi `beta` ile tek yönlü düşüyor — **`%34.1` -> `%24.3` -> `%23.0` -> `%7.3`**; `beta=2`'de en iyi poz kriterine göre **`%0.0`** ve potens tahmini gerçekçi banda dönüyor (`pIC50` ort. `9.19 -> 8.22`, `B0` gerçek aktifleri `9.01`). `beta=2` afiniteden **ödün vermiyor** (`CNNaff 6.45 -> 7.00`, menteşe H-bağı `%19 -> %48`); bedeli **özgünlükte** (`%99 -> %73`). **Negatif sonuç:** `B4` (tam sistem) hile direncinde `B3`'ü **geçemiyor** (`%79.0 ± 21.7`) — `LCB` yalnızca potens topluluğunu koruyor, kenetlenme vekilinde belirsizlik cezası yok. Antigravity'nin Adım 9 modülüne **isteğe bağlı** `PoseBusters` zaman sınırı eklendi (varsayılan kapalı; Adım 9 sonuçları bire bir yeniden üretilebilir). **158/158 test geçti.** |
 | **Adım 11** | Antigravity → **Claude Code** | `[x]` Tamamlandı | *(Antigravity kotası tükendiği için kullanıcı talimatıyla Claude Code tarafından yapıldı.)* İnteraktif 3B karar destek arayüzü (`src/ui/`, `Streamlit 1.68` + `py3Dmol 3.0` + `Plotly`): `1M17` ATP cebinde **kristal Erlotinib vs. Top-10 özgün molekülümüz**, reseptörden **yeniden ölçülen** `MET769` menteşe H-bağı (Adım 9 kaydıyla birebir uyumlu, ±0.005 Å), ödül ağırlıklarını taşıyan **çok-amaçlı radar kartı** (Adım 9'un mühürlü agrega skorlarını birebir yeniden üretir), 22 testlik `PoseBusters` dökümü, `ProLIF` temas tablosu, özgünlük kapıları ve **potens kalibrasyon sekmesi** (tahmini `pIC50`'yi 9.035 ölçülmüş aktifin dağılımına yerleştirir; `%99` dilimin üstünde uyarır). Arayüz **salt okunurdur** — test bunu dosya düzeyinde zorlar. `scripts/run_ui.py` ön denetim yapar ve varsayılan olarak yalnızca `localhost`'a bağlanır. **196/196 test geçti** (Adım 11: 38 yeni test). |
-| **Adım 12** | Claude Code | `[ ]` Bekliyor | Bağımsız tekrarlanabilirlik denetimi, istatistiksel özet (`mean ± std`), `README.md` ve tez/makale raporu. |
+| **Adım 12** | Claude Code | `[x]` Tamamlandı | **Bağımsız** tekrarlanabilirlik denetimi (`src/audit/`): **29 kontrolün 29'u geçti**, 25'i yayımlanmış bir sayıyı kaynak dosyadan **bağımsız mantıkla** yeniden hesaplıyor (iskeletler SMILES'ten yeniden türetildi, özgünlük Morgan/Tanimoto ile sıfırdan, RMSD poz SDF'lerinden simetri-duyarlı, bütçe ham JSONL'den, kol agregaları `report.py` atlanarak). **Kayıtlı topluluk ağırlıkları Adım 5'in test RMSE ve R²'sini üç tohumda da 4 ondalık basamağa kadar yeniden üretti.** Denetim önceden bilinmeyen bir kusur buldu — Adım 4'ün iskelet tanımı stereokimyayı koruyor, konvansiyonel tanımda test bölmesinin %7,2–13,9'u eğitimle kemotip paylaşıyor — ve etkisini **ölçerek sınırladı** (+0,015 ortalama RMSE, tohumlar arası ±0,0395 saçılmanın içinde). İstatistiksel özet (`mean ± örneklem std`), `README.md` kullanım kılavuzu ve akademik sonuç raporu üretildi. **213/213 test geçti** (Adım 12: 17 yeni test). |
 
 ---
 
@@ -752,4 +754,109 @@ dosya içeriğine bakarak zorlar.
 - **Tüm etkileşim durumları** sürüldü: 10 liderin her biri, 3 Erlotinib referansı, vekil/gerçek
   anahtarı, 7 görünüm kutusunun her biri ve "hepsi kapalı" uç durumu — hiçbirinde hata yok.
 - `tests/test_step11_ui.py` → **38/38**; tam paket → **196/196**.
+
+---
+
+### Adım 12 — Claude Code (2026-12-10) — SON ADIM
+
+**Çapraz denetim (Adım 11):** `uv run pytest` → **196/196** geçti; çalışma ağacı temiz;
+kanonik kâhin defteri **1001 kayıt / 1000 faturalanmış** mühürlü. Adım 12 boyunca
+**sıfır yeni 3B kenetlenme çağrısı** yapıldı.
+
+#### 1. Teslimatlar
+
+- `src/audit/reproducibility.py` — 29 kontrollük bağımsız denetim; başarısızlıkta sıfır-dışı çıkış
+  kodu döndürdüğü için rapor değil **kapı** olarak da kullanılabilir.
+- `src/audit/leakage_impact.py` — stereokimyasal kemotip örtüşmesinin ölçülmüş etkisi.
+- `results/step12_reproducibility_audit.json` / `.md` — tam döküm, her kontrolün yöntemiyle.
+- `results/step12_statistical_summary.csv` — tüm kollar, `ortalama ± örneklem std`.
+- `results/step12_leakage_impact.json` — tohum tohum sızıntı ölçümü.
+- `results/step12_final_report.md` — akademik sonuç raporu (Türkçe).
+- `README.md` — kurulum, çalıştırma, sonuçlar ve sınırlılıklar (İngilizce).
+- `tests/test_step12_audit.py` — **17** test. Toplam paket: **213/213**.
+
+#### 2. Denetimin tasarım ilkesi
+
+Boru hattını yeniden koşup kendisiyle uyuştuğunu görmek yalnızca determinizmi kanıtlar;
+ablasyon matrisi bunu zaten göstermişti. Bu yüzden kontrollerin **25'i** yayımlanmış sayıyı
+**kaynak dosyadan, onu üreten fonksiyonu çağırmadan** yeniden hesaplar:
+
+| Yeniden hesaplanan | Nasıl |
+| :--- | :--- |
+| İskelet bölmesi sızıntısı | İskeletler SMILES'ten RDKit ile yeniden türetildi, bölmeler kesiştirildi |
+| Özgünlük | Morgan parmak izleri sıfırdan kuruldu, 9.035 moleküle karşı `BulkTanimoto` |
+| Yeniden kenetlenme RMSD | Poz SDF'lerinden simetri-duyarlı `CalcRMS` |
+| Potens metrikleri | Kayıtlı 5 üye yeniden yüklendi, test kümesinde yeniden skorlandı |
+| Menteşe mesafesi | MET769 omurga amidi reseptör PDB'sinde bulunup her poz için yeniden ölçüldü |
+| Kâhin bütçesi | Ham JSONL satırları yeniden sayıldı, `Counter` ile çift faturalama arandı |
+| Kol agregaları | Kol kayıtlarından yeniden indirgendi, `src/ablation/report.py` atlanarak |
+| PoseBusters toplamları | 22 ayrı boolean kolon yeniden sayıldı |
+
+Yeniden hesaplanamayan kontroller `independent=False` ile işaretlenir ve raporda
+*"ok (consistency)"* olarak ayrı gösterilir — bunlar doğrulama değil, dosyaların birbiriyle
+tutarlı olduğunun kontrolüdür. Bir kontrol **istisna fırlatırsa başarısız sayılır**, sessizce
+rapordan düşmez.
+
+#### 3. Denetimin bulduğu kusur — ve sınırlandırılması
+
+Denetim ilk koşuda **2 başarısızlık** verdi. İkisi de incelendi:
+
+**(a) İskelet bölmesi — gerçek bir metodoloji farkı.** Adım 4, iskeletleri
+`MolToSmiles(GetScaffoldForMol(mol))` ile tanımlamış; bu varsayılan **stereokimyayı korur**.
+Bu tanım altında bölme **tamamen sızıntısızdır** (3 tohumda da 0). Ancak konvansiyonel
+Bemis-Murcko iskeleti stereokimyayı yok sayar. Düzleştirildiğinde 3.306 iskelet kimliği
+3.201'e iniyor ve test bölmesinin **%7,2–13,9'u** eğitimle kemotip paylaşıyor.
+
+Bildirmek yeterli değildi; etkisi **ölçüldü**. Kayıtlı topluluklar test kümesinde örtüşen
+moleküller dahil ve hariç yeniden skorlandı:
+
+| Tohum | Tüm test RMSE | Örtüşenler hariç | Yalnızca örtüşenler |
+| :--- | :--- | :--- | :--- |
+| 42 | 0,7379 | 0,7465 | 0,6476 |
+| 1337 | 0,8043 | 0,8243 | 0,6671 |
+| 2026 | 0,8320 | 0,8484 | 0,5797 |
+
+Örtüşen moleküller gerçekten daha kolay — sızıntı gerçek ve beklenen yönde. Ama toplam etki
+**ortalama +0,015, en kötü +0,020 RMSE**; raporlanan tohumlar arası saçılmanın (±0,0395)
+**içinde**. Kusur gerçektir, bildirilmiştir, maddi değildir. Gelecek çalışma için not:
+iskelet bölmesi stereokimyadan bağımsız tanımla yapılmalı.
+
+**(b) Determinizm kontrolü — benim kontrolüm yanlıştı.** `B3(β=0)` ile `B2`, 46 sayısal
+metrikten 45'inde birebir aynı; tek fark `pic50_lcb_mean`. İnceleyince bunun bir *anotasyon*
+kolonu olduğu görüldü: her kol kendi β'sıyla hesaplıyor (`B3(β=0)`: μ − 0·σ = 9,456;
+`B2`: varsayılan β ile 8,700). Seçilen moleküller **özdeş** (`pic50_mean_pred` ikisinde de
+9,4560). Kontrol β-bağımlı anotasyonları dışlayacak şekilde düzeltildi ve üstüne **LCB
+formülünün kendisini** doğrulayan iki yeni kontrol eklendi (β=0 → `LCB == μ`;
+β>0 → `LCB < μ`).
+
+#### 4. En güçlü tekrarlanabilirlik sonucu
+
+Kayıtlı 5 üyeli topluluklar yeniden yüklenip test kümesinde yeniden skorlandığında
+Adım 5'in yayımladığı metrikleri **üç tohumda da birebir** verdi:
+
+| Tohum | Adım 5 RMSE | Yeniden skorlanan | Fark |
+| :--- | :--- | :--- | :--- |
+| 42 | 0,7379 | 0,7379 | < 10⁻⁴ |
+| 1337 | 0,8043 | 0,8043 | < 10⁻⁴ |
+| 2026 | 0,8320 | 0,8320 | < 10⁻⁴ |
+
+R² için de aynı (0,6393 / 0,6047 / 0,6479). Bu, bir eğitilmiş model hakkında yapılabilecek
+en güçlü tekrarlanabilirlik iddiasıdır: eğitim betiğinin koştuğu değil, **diskteki ağırlıkların
+bugün aynı sayıları verdiği**.
+
+#### 5. Denetimin kendisi test edildi
+
+Kendisi başarısız olamayan bir denetim süstür. `tests/test_step12_audit.py` her kontrol
+türünün **ayırt ettiğini** doğrular: bütçesi aşan sahte bir kol defteri yaratılır ve
+kontrolün bunu yakaladığı; aynı molekülü iki kez faturalayan bir defterde çift faturalama
+kontrolünün düştüğü ama toplam kontrolünün geçtiği; istisna fırlatan bir kontrolün rapora
+**başarısız olarak** girdiği test edilir.
+
+#### 6. Proje durumu
+
+- **12/12 adım tamamlandı.**
+- **213/213 test geçiyor.**
+- **29/29 bağımsız denetim kontrolü tekrarlanıyor.**
+- Kanonik kâhin defteri **1.000/1.000** faturalanmış, mühürlü.
+- Çalışma ağacı temiz.
 
