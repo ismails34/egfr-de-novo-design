@@ -35,6 +35,9 @@ dependencies = [
     "polars>=2.2.0",
     "posebusters>=0.6.5",
     "prolif>=2.2.3",
+    "streamlit>=1.68.0",
+    "py3dmol>=3.0.0",
+    "plotly>=7.2.0",
 ]
 
 [dependency-groups]

@@ -1,6 +1,6 @@
 # Proje İlerleme ve Devir Teslim Tablosu (`PROGRESS.md`)
 
-**Güncel Durum:** `Adım 10` tamamlandı -> **Sıradaki: `Adım 11` (Antigravity)**
+**Güncel Durum:** `Adım 11` tamamlandı -> **Sıradaki: `Adım 12` (Claude Code)**
 
 | Adım | Sorumlu | Durum | Özet / Çıktılar |
 | :--- | :--- | :--- | :--- |
@@ -14,7 +14,7 @@
 | **Adım 8** | Claude Code | `[x]` Tamamlandı | `src/active_learning/al_loop.py` (3 turlu `B4` köprüsü), `src/active_learning/plot_step8.py`, `configs/experiment.yaml::active_learning` bloğu. Kâhin bütçesi **tam `1.000/1.000`** harcandı (`400` başlangıç + `3x200`), kalan **`0`**, yapısal kopya **`0`**, toplam **`2 sa 3 dk`**. Vekil tahmini ile gerçek `GNINA` arasındaki iyimserlik farkı `-2.99 -> -1.68 -> -0.74`; gerçek `CNNaffinity` `5.904 -> 7.081 -> 7.523`; menteşe H-bağı `%7.0 -> %99.5 -> %98.0`. Vekil test `RMSE` `0.4319 -> 0.3765 -> 0.3497` (`R² 0.821 -> 0.839`). **121/121 test geçti.** |
 | **Adım 9** | Antigravity | `[x]` Tamamlandı | `PoseBusters 0.6.5` + `ProLIF 2.2.3` kuruldu; `src/validation/` ile **999 adet 3B kompleks** (`0` yeni kâhin çağrısı, bütçe `1000/1000` kilitli) denetlendi. `B4` pozlarının **`%97.0`**'si (`582/600`) tüm `PoseBusters` fiziksel testlerini geçti (`%0` sterik protein çarpışması; 18 başarısızlık gergin köprülü halka iç enerjisi). `ProLIF` yönlü `MET769.A` H-bağı: `%2.5` (Tur 1) -> **`%96.0`** (Tur 2) -> **`%80.5`** (Tur 3); `%100` yenilik (`Tanimoto ~0.19 < 0.40`). `CNN` vs `Vina` ayrışması nicel olarak çözüldü (`r(CNN, nitril)=+0.604`, `r(Vina, arka-cep)=-0.398`; `200` Murcko iskeletin `73` Butina kümesine daralması). **351** tam doğrulanmış özgün aday (**68**'i `Vina <= -6.5 kcal/mol` fizik-tutarlı) ve kemotipçe çeşitli **Top-10** 3B poz SDF (`data/structures/top10_validated_poses/`) üretildi. **128/128 test geçti.** |
 | **Adım 10** | Claude Code | `[x]` Tamamlandı | Kesintiye dayanıklı ablasyon koşucusu (`src/ablation/`) ile **24 kol** (`B0–B4 x 3 tohum` + `beta in {0, 0.5, 1, 2} x 3 tohum`) uçtan uca koşuldu; her kolun **Top-100**'ü gerçek `GNINA` ile kenetlenip `PoseBusters` + `ProLIF` ile denetlendi (**2.289 poz**, `11.1` sa kayıtlı hesap). **Ana bulgu:** ödül hilesi `beta` ile tek yönlü düşüyor — **`%34.1` -> `%24.3` -> `%23.0` -> `%7.3`**; `beta=2`'de en iyi poz kriterine göre **`%0.0`** ve potens tahmini gerçekçi banda dönüyor (`pIC50` ort. `9.19 -> 8.22`, `B0` gerçek aktifleri `9.01`). `beta=2` afiniteden **ödün vermiyor** (`CNNaff 6.45 -> 7.00`, menteşe H-bağı `%19 -> %48`); bedeli **özgünlükte** (`%99 -> %73`). **Negatif sonuç:** `B4` (tam sistem) hile direncinde `B3`'ü **geçemiyor** (`%79.0 ± 21.7`) — `LCB` yalnızca potens topluluğunu koruyor, kenetlenme vekilinde belirsizlik cezası yok. Antigravity'nin Adım 9 modülüne **isteğe bağlı** `PoseBusters` zaman sınırı eklendi (varsayılan kapalı; Adım 9 sonuçları bire bir yeniden üretilebilir). **158/158 test geçti.** |
-| **Adım 11** | Antigravity | `[ ]` Bekliyor | İnteraktif 3B Karar Destek Arayüzü (`Streamlit` + `Py3Dmol`: Erlotinib vs. Top-10 yeni molekül). |
+| **Adım 11** | Antigravity → **Claude Code** | `[x]` Tamamlandı | *(Antigravity kotası tükendiği için kullanıcı talimatıyla Claude Code tarafından yapıldı.)* İnteraktif 3B karar destek arayüzü (`src/ui/`, `Streamlit 1.68` + `py3Dmol 3.0` + `Plotly`): `1M17` ATP cebinde **kristal Erlotinib vs. Top-10 özgün molekülümüz**, reseptörden **yeniden ölçülen** `MET769` menteşe H-bağı (Adım 9 kaydıyla birebir uyumlu, ±0.005 Å), ödül ağırlıklarını taşıyan **çok-amaçlı radar kartı** (Adım 9'un mühürlü agrega skorlarını birebir yeniden üretir), 22 testlik `PoseBusters` dökümü, `ProLIF` temas tablosu, özgünlük kapıları ve **potens kalibrasyon sekmesi** (tahmini `pIC50`'yi 9.035 ölçülmüş aktifin dağılımına yerleştirir; `%99` dilimin üstünde uyarır). Arayüz **salt okunurdur** — test bunu dosya düzeyinde zorlar. `scripts/run_ui.py` ön denetim yapar ve varsayılan olarak yalnızca `localhost`'a bağlanır. **196/196 test geçti** (Adım 11: 38 yeni test). |
 | **Adım 12** | Claude Code | `[ ]` Bekliyor | Bağımsız tekrarlanabilirlik denetimi, istatistiksel özet (`mean ± std`), `README.md` ve tez/makale raporu. |
 
 ---
@@ -678,4 +678,78 @@ korunur. İki test bunu çiviliyor (`test_b4_keeps_the_ids_its_ledger_is_keyed_o
 
 Tohum `1337` ve `2026` için kenetlenme vekilleri **mühürlü defterden** eğitildi, sıfır yeni çağrıyla
 (`RMSE 0.3358` / `0.3214`).
+
+---
+
+### Adım 11 — Claude Code (2026-12-10), Antigravity adına
+
+> Sıra kuralı gereği bu adım Antigravity'nindi. Antigravity'nin kullanım kotası tükendiği
+> için kullanıcı bu adımı Claude Code'un yapmasını istedi. Adım 12 yine Claude Code'dadır.
+
+**Çapraz denetim (Adım 10):** `uv run pytest` → **158/158** geçti; çalışma ağacı temiz;
+kanonik kâhin defteri **1001 kayıt / 1000 faturalanmış** olarak mühürlü. Adım 11 boyunca
+**sıfır yeni 3B kenetlenme çağrısı** yapıldı ve `results/step9_*`, `results/step3_*`,
+`data/structures/top10_validated_poses/*.sdf` dosyalarının hiçbiri değiştirilmedi.
+
+#### 1. Teslimatlar
+
+- `src/ui/data_access.py` — Adım 3/9/10 çıktıları için **salt okunur** yükleyiciler, menteşe
+  geometrisi (`hinge_contact`), `PoseBusters`/`ProLIF` döküm tabloları, eğitim potens dağılımı.
+- `src/ui/pocket_view.py` — `py3Dmol` sahne kurulumu (reseptör, iki ligand, menteşe kalıntısı,
+  ölçülen H-bağı silindiri, cep kalıntıları, yüzey).
+- `src/ui/radar.py` — ödül ağırlıklarını eksen etiketlerine taşıyan çok-amaçlı radar;
+  vekil-vs-gerçek kenetlenme ikizi; ağırlıklı geometrik agrega.
+- `src/ui/app.py` — Streamlit sayfası: 3B cep + karar kartı + 6 kanıt sekmesi.
+- `scripts/run_ui.py` — ön denetimli, varsayılanı `localhost` olan başlatıcı.
+- `results/figures/step11_pocket_preview.html` — sunucusuz bakılabilen bağımsız 3B kopya.
+- `tests/test_step11_ui.py` — **38** test. Toplam paket: **196/196**.
+
+#### 2. Tasarım kararları
+
+1. **Arayüz hiçbir şey hesaplamaz, yalnızca raporlar — bir istisna dışında.** Menteşe H-bağı,
+   çizilebilmesi için reseptörden **yeniden ölçülür**. Bu yalnızca ölçüm Adım 9'un kaydıyla
+   uyuşuyorsa dürüsttür; test bunu 10 liderin tamamında `±0.005 Å` toleransla doğrular
+   (`test_redrawn_hinge_distance_matches_the_sealed_measurement`).
+2. **Radar ekrandaki beş eksenden yayımlanmış skora gider.** `weighted_geometric_score`,
+   Adım 9'un `b4_surrogate_score` ve `b4_real_docking_score` değerlerini `1e-4` toleransla
+   birebir yeniden üretir. Okuyucu kartın altındaki sayıyı inanç üzerine kabul etmek zorunda değil.
+3. **Eksenler eşit ağırlıkta değil ve radar bunu söyler.** Etiketler ödül ağırlığını taşır
+   (`0.30 / 0.30 / 0.15 / 0.15 / 0.10`), aksi halde büyük bir çokgen küçük eksenleri abartır.
+4. **Vekil ile gerçek ayrı çizilir.** `d_docking` kenetlenme vekilinin vaadi, `d_real_docking`
+   `GNINA`'nın gerçekte döndürdüğü. Adım 10 ödül hilesinin tam da bu boşlukta yaşadığını
+   gösterdiği için arayüz ikisini sessizce birleştirmez; fark `0.15`'i aşarsa uyarır.
+5. **Türkçe yol güvenliği, geçici çözümle değil, kök nedeni kaldırarak.** Hiçbir dosya yolu
+   C/C++ okuyucusuna verilmez: yapılar Python'la bayt olarak okunur ve bellekten ayrıştırılır
+   (`MolFromMolBlock`), reseptör `py3Dmol`'e metin olarak geçer. Bu yüzden `ASCII` köprüsüne
+   bu yolda gerek kalmaz (`test_structures_are_read_without_handing_a_path_to_a_cpp_reader`).
+
+#### 3. Potens kalibrasyonu — eklenmesi gerektiğini veri söyledi
+
+Top-10'un tahmini `pIC50` değerleri `8.47`–`10.17` aralığında. Çıplak gösterilseydi okuyucu
+`10.17`'yi "daha iyi" diye okurdu. Küratörlenmiş `9.035` ölçümün dağılımı ise: medyan `6.95`,
+`%90` dilim `8.62`, **`%99` dilim `9.61`**, en yüksek `11.00`. Yani bu tahminler **ölçülmüş
+aktiflerin ince üst kuyruğunda** — Adım 10'un üretken koşular için bulduğu doygunluk imzasının
+aynısı. Arayüz artık her tahmini bu dağılıma yerleştirir ve `%99` dilimin üstündeyse açıkça uyarır:
+*"bu molekülü destekleyen asıl kanıt tahmini potensi değil, fiziksel kanıttır."* Eşikler
+`data/processed/egfr_ic50_curated.csv`'den okunur, sabit kodlanmaz (Kural 2.1); bir test bunu
+dosya içeriğine bakarak zorlar.
+
+#### 4. Güvenlik ve dayanıklılık
+
+- **Varsayılan bağlanma `localhost`.** `streamlit run`'ın kendi varsayılanı tüm arayüzleri dinler
+  ve yayımlanmamış tarama sonuçlarını yerel ağa açardı; `scripts/run_ui.py` bunu daraltır ve
+  ağa açılmayı açık bir `--lan` tercihine dönüştürür.
+- **Kaldırma tarihi geçmiş iki Streamlit API'si** (`use_container_width`, `st.components.v1.html`)
+  düzeltildi. İlki güncel yazımıyla (`width='stretch'`) değiştirildi; ikincisi `py3Dmol` için
+  iframe şart olduğundan tek bir `embed_html()` uyum katmanında toplandı — ileride kaldırılırsa
+  değişecek tek yer orası.
+- **Eksik çıktı, sayfanın içinde değil, başlatmadan önce yakalanır** ve hangi adımın ürettiği
+  söylenir (`MissingArtifactError`, `scripts/run_ui.py --check-only`).
+
+#### 5. Doğrulama
+
+- Streamlit'in kendi `AppTest` koşucusuyla sayfa **sıfır istisnayla** render edildi.
+- **Tüm etkileşim durumları** sürüldü: 10 liderin her biri, 3 Erlotinib referansı, vekil/gerçek
+  anahtarı, 7 görünüm kutusunun her biri ve "hepsi kapalı" uç durumu — hiçbirinde hata yok.
+- `tests/test_step11_ui.py` → **38/38**; tam paket → **196/196**.
 
