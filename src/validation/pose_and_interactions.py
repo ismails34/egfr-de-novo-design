@@ -392,11 +392,102 @@ def _pose_cache_key(payload: bytes, receptor_sha16: str) -> str:
     return h.hexdigest()
 
 
+def _posebusters_chunks_with_timeout(
+    b_chunks: list[list[bytes | None]],
+    idx_chunks: list[list[int]],
+    key_chunks: list[list[str]],
+    *,
+    workers: int,
+    staged_rec: Path,
+    timeout_sec: float,
+    row_dicts: list[dict[str, Any] | None],
+    flush: Any,
+) -> int:
+    """Evaluate chunks in a pool that can be killed, sacrificing any overrun.
+
+    `ProcessPoolExecutor` cannot cancel a task that has already begun, and
+    PoseBusters' energy-ratio check calls RDKit conformer generation, which on a
+    degenerate fused polycyclic cage does not return in any practical time. One
+    such ligand burned 6.5 CPU-hours in a single worker and stalled the whole
+    Step 10 matrix behind it. `multiprocessing.Pool.terminate()` can kill that
+    worker, so the timeout path uses a Pool rather than an Executor.
+
+    An overrunning pose is recorded as NOT passing and flagged `_pb_timeout`.
+    It is never recorded as a pass: the checks did not run, and a validity rate
+    that counts unverified poses as valid is a false claim. Timeouts are also
+    kept OUT of the cache, because the cache holds measurements of a molecule
+    and a timeout is a statement about this machine's time budget instead.
+
+    Returns the number of poses sacrificed.
+    """
+    import multiprocessing as mp
+
+    ctx = mp.get_context("spawn")
+    remaining = list(zip(idx_chunks, key_chunks, b_chunks))
+    n_timed_out = 0
+
+    while remaining:
+        pool = ctx.Pool(
+            workers,
+            initializer=_posebusters_worker_init,
+            initargs=(str(staged_rec),),
+        )
+        killed = False
+        carry: list[tuple[list[int], list[str], list[bytes | None]]] = []
+        try:
+            jobs = [
+                (idx_sub, key_sub, pool.apply_async(_posebusters_worker_chunk, (b_sub,)))
+                for idx_sub, key_sub, b_sub in remaining
+            ]
+            for pos, (idx_sub, key_sub, job) in enumerate(jobs):
+                if killed:
+                    # The pool is gone, but a job that had already finished before
+                    # the kill still holds a real measurement. Harvest it rather
+                    # than paying for it twice; only genuinely unfinished work is
+                    # carried into the next pool.
+                    harvested = None
+                    if job.ready():
+                        try:
+                            harvested = job.get(timeout=0)
+                        except Exception:  # noqa: BLE001
+                            harvested = None
+                    if harvested is None:
+                        carry.append(remaining[pos])
+                        continue
+                    flush(key_sub, harvested)
+                    for target_i, rdict in zip(idx_sub, harvested):
+                        row_dicts[target_i] = rdict
+                    continue
+                try:
+                    chunk_res = job.get(timeout=timeout_sec)
+                except mp.TimeoutError:
+                    chunk_res = [
+                        {"_valid_input": False, "_pb_timeout": True} for _ in idx_sub
+                    ]
+                    n_timed_out += len(idx_sub)
+                    killed = True
+                    # An AsyncResult caches its value once the result handler has
+                    # delivered it, so jobs that finished before this kill stay
+                    # readable afterwards and are harvested by the branch above.
+                    pool.terminate()
+                else:
+                    flush(key_sub, chunk_res)
+                for target_i, rdict in zip(idx_sub, chunk_res):
+                    row_dicts[target_i] = rdict
+        finally:
+            pool.terminate()
+            pool.join()
+        remaining = carry
+
+    return n_timed_out
+
+
 def evaluate_posebusters(
     pose_mols: Sequence[Chem.Mol | None],
     receptor_pdb: Path | None = None,
     max_workers: int | None = None,
     cache_path: Path | None = None,
+    per_chunk_timeout_sec: float | None = None,
 ) -> pd.DataFrame:
     """Run Oxford `PoseBusters(config='dock')` across a batch of 3D ligand poses.
 
@@ -469,23 +560,39 @@ def evaluate_posebusters(
     can_spawn = bool(main_file) and "<stdin>" not in str(main_file) and Path(str(main_file)).exists()
 
     ran_parallel = False
+    n_timed_out = 0
     if pending_binaries and can_spawn and workers > 1 and len(pending_binaries) >= 8:
-        chunk_size = 4
+        # One pose per chunk when a timeout is armed, so an overrun implicates
+        # exactly the molecule that caused it instead of its three neighbours.
+        chunk_size = 1 if per_chunk_timeout_sec else 4
         b_chunks = [pending_binaries[i : i + chunk_size] for i in range(0, len(pending_binaries), chunk_size)]
         idx_chunks = [pending_indices[i : i + chunk_size] for i in range(0, len(pending_indices), chunk_size)]
         key_chunks = [pending_keys[i : i + chunk_size] for i in range(0, len(pending_keys), chunk_size)]
         try:
-            with ProcessPoolExecutor(
-                max_workers=workers,
-                initializer=_posebusters_worker_init,
-                initargs=(str(staged_rec),),
-            ) as pool:
-                for idx_sub, key_sub, chunk_res in zip(
-                    idx_chunks, key_chunks, pool.map(_posebusters_worker_chunk, b_chunks)
-                ):
-                    for target_i, rdict in zip(idx_sub, chunk_res):
-                        row_dicts[target_i] = rdict
-                    _flush_cache_batch(key_sub, chunk_res)
+            if per_chunk_timeout_sec is None:
+                # Untouched Step 9 path: no timeout, no kill, same results.
+                with ProcessPoolExecutor(
+                    max_workers=workers,
+                    initializer=_posebusters_worker_init,
+                    initargs=(str(staged_rec),),
+                ) as pool:
+                    for idx_sub, key_sub, chunk_res in zip(
+                        idx_chunks, key_chunks, pool.map(_posebusters_worker_chunk, b_chunks)
+                    ):
+                        for target_i, rdict in zip(idx_sub, chunk_res):
+                            row_dicts[target_i] = rdict
+                        _flush_cache_batch(key_sub, chunk_res)
+            else:
+                n_timed_out = _posebusters_chunks_with_timeout(
+                    b_chunks,
+                    idx_chunks,
+                    key_chunks,
+                    workers=workers,
+                    staged_rec=staged_rec,
+                    timeout_sec=float(per_chunk_timeout_sec),
+                    row_dicts=row_dicts,
+                    flush=_flush_cache_batch,
+                )
             ran_parallel = True
         except Exception:  # noqa: BLE001
             ran_parallel = False
@@ -547,7 +654,10 @@ def evaluate_posebusters(
             valid_in and all(rec[f"pb_{c}"] for c in core_cols_present)
         )
         rec["posebusters_pass_all"] = bool(valid_in and len(failed) == 0)
-        rec["posebusters_failed_checks"] = ";".join(failed)
+        rec["posebusters_timeout"] = bool(d.get("_pb_timeout", False))
+        rec["posebusters_failed_checks"] = (
+            "validation_timeout" if rec["posebusters_timeout"] else ";".join(failed)
+        )
         records.append(rec)
 
     return pd.DataFrame(records)

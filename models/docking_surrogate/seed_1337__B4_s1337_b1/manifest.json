@@ -1,0 +1,43 @@
+{
+  "split_seed": 1337,
+  "score_kind": "gnina_cnn_affinity",
+  "member_files": [
+    "member_0_s11.pt",
+    "member_1_s22.pt",
+    "member_2_s33.pt"
+  ],
+  "ensemble_seeds": [
+    11,
+    22,
+    33
+  ],
+  "n_training_molecules": 999,
+  "campaign_filter": null,
+  "desirability_curve": {
+    "at_10pct": 6.04,
+    "at_90pct": 8.057,
+    "midpoint": 7.0485,
+    "steepness": 2.178706
+  },
+  "report": {
+    "split_seed": 1337,
+    "score_kind": "gnina_cnn_affinity",
+    "n_train": 703,
+    "n_val": 157,
+    "n_test": 139,
+    "ensemble_size": 3,
+    "test_rmse": 0.519,
+    "test_mae": 0.3801,
+    "test_r2": 0.7331,
+    "test_spearman": 0.8749,
+    "test_pearson": 0.8577,
+    "single_member_test_rmse": 0.5373,
+    "ensemble_gain_rmse": 0.0183,
+    "label_mean": 6.8128,
+    "label_std": 1.0161,
+    "trivial_rmse": 1.0112,
+    "beats_trivial": true,
+    "train_runtime_sec": 43.62,
+    "peak_vram_gb": 0.0476
+  }
+}

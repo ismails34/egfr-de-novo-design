@@ -1,6 +1,6 @@
 # Proje İlerleme ve Devir Teslim Tablosu (`PROGRESS.md`)
 
-**Güncel Durum:** `Adım 9` tamamlandı -> **Sıradaki: `Adım 10` (Claude Code)**
+**Güncel Durum:** `Adım 10` tamamlandı -> **Sıradaki: `Adım 11` (Antigravity)**
 
 | Adım | Sorumlu | Durum | Özet / Çıktılar |
 | :--- | :--- | :--- | :--- |
@@ -13,7 +13,7 @@
 | **Adım 7** | Antigravity | `[x]` Tamamlandı | Resmi AstraZeneca `REINVENT4` + Zenodo `reinvent_pubchem.prior` (`22.4 MB`), `src/rl/reinvent_env.py`, `src/rl/reinvent_driver.py` (`IdenticalMurckoScaffold` + `_CudaSafeInception` + çok-turlu `resume_from_dir` + `MultiObjectiveScorer` köprüsü) ve `gnina_runner.py` sülfoksit SDF kurtarıcısı. `B1/B2/B3` 30-adım RL doğrulamasında `B3` skoru `0.525 -> 0.648 -> 0.693` çıkarken OOD $\sigma(x)$ `0.685 -> 0.602 -> 0.546` düştü (`Tepe VRAM = 0.606 GB`, `~0.95 sn/adım`). **96/96 test geçti.** |
 | **Adım 8** | Claude Code | `[x]` Tamamlandı | `src/active_learning/al_loop.py` (3 turlu `B4` köprüsü), `src/active_learning/plot_step8.py`, `configs/experiment.yaml::active_learning` bloğu. Kâhin bütçesi **tam `1.000/1.000`** harcandı (`400` başlangıç + `3x200`), kalan **`0`**, yapısal kopya **`0`**, toplam **`2 sa 3 dk`**. Vekil tahmini ile gerçek `GNINA` arasındaki iyimserlik farkı `-2.99 -> -1.68 -> -0.74`; gerçek `CNNaffinity` `5.904 -> 7.081 -> 7.523`; menteşe H-bağı `%7.0 -> %99.5 -> %98.0`. Vekil test `RMSE` `0.4319 -> 0.3765 -> 0.3497` (`R² 0.821 -> 0.839`). **121/121 test geçti.** |
 | **Adım 9** | Antigravity | `[x]` Tamamlandı | `PoseBusters 0.6.5` + `ProLIF 2.2.3` kuruldu; `src/validation/` ile **999 adet 3B kompleks** (`0` yeni kâhin çağrısı, bütçe `1000/1000` kilitli) denetlendi. `B4` pozlarının **`%97.0`**'si (`582/600`) tüm `PoseBusters` fiziksel testlerini geçti (`%0` sterik protein çarpışması; 18 başarısızlık gergin köprülü halka iç enerjisi). `ProLIF` yönlü `MET769.A` H-bağı: `%2.5` (Tur 1) -> **`%96.0`** (Tur 2) -> **`%80.5`** (Tur 3); `%100` yenilik (`Tanimoto ~0.19 < 0.40`). `CNN` vs `Vina` ayrışması nicel olarak çözüldü (`r(CNN, nitril)=+0.604`, `r(Vina, arka-cep)=-0.398`; `200` Murcko iskeletin `73` Butina kümesine daralması). **351** tam doğrulanmış özgün aday (**68**'i `Vina <= -6.5 kcal/mol` fizik-tutarlı) ve kemotipçe çeşitli **Top-10** 3B poz SDF (`data/structures/top10_validated_poses/`) üretildi. **128/128 test geçti.** |
-| **Adım 10** | Claude Code | `[ ]` **SIRADAKİ** | Tam Ablasyon Matrisi (`B0–B4 x 3 Seed`) + `beta` duyarlılık analizi ve karşılaştırma grafikleri. |
+| **Adım 10** | Claude Code | `[x]` Tamamlandı | Kesintiye dayanıklı ablasyon koşucusu (`src/ablation/`) ile **24 kol** (`B0–B4 x 3 tohum` + `beta in {0, 0.5, 1, 2} x 3 tohum`) uçtan uca koşuldu; her kolun **Top-100**'ü gerçek `GNINA` ile kenetlenip `PoseBusters` + `ProLIF` ile denetlendi (**2.289 poz**, `11.1` sa kayıtlı hesap). **Ana bulgu:** ödül hilesi `beta` ile tek yönlü düşüyor — **`%34.1` -> `%24.3` -> `%23.0` -> `%7.3`**; `beta=2`'de en iyi poz kriterine göre **`%0.0`** ve potens tahmini gerçekçi banda dönüyor (`pIC50` ort. `9.19 -> 8.22`, `B0` gerçek aktifleri `9.01`). `beta=2` afiniteden **ödün vermiyor** (`CNNaff 6.45 -> 7.00`, menteşe H-bağı `%19 -> %48`); bedeli **özgünlükte** (`%99 -> %73`). **Negatif sonuç:** `B4` (tam sistem) hile direncinde `B3`'ü **geçemiyor** (`%79.0 ± 21.7`) — `LCB` yalnızca potens topluluğunu koruyor, kenetlenme vekilinde belirsizlik cezası yok. Antigravity'nin Adım 9 modülüne **isteğe bağlı** `PoseBusters` zaman sınırı eklendi (varsayılan kapalı; Adım 9 sonuçları bire bir yeniden üretilebilir). **158/158 test geçti.** |
 | **Adım 11** | Antigravity | `[ ]` Bekliyor | İnteraktif 3B Karar Destek Arayüzü (`Streamlit` + `Py3Dmol`: Erlotinib vs. Top-10 yeni molekül). |
 | **Adım 12** | Claude Code | `[ ]` Bekliyor | Bağımsız tekrarlanabilirlik denetimi, istatistiksel özet (`mean ± std`), `README.md` ve tez/makale raporu. |
 
@@ -553,3 +553,129 @@ Bariz formülasyon, kenetlenme istenirliğini `d_docking(μ + κσ)` ile değiş
      - Ablasyon tablosunda `B1`, `B2`, `B3` kollarının gerçek 3B yapısal kalitesini (`GNINA Vina/CNNaffinity`, `PoseBusters`, `ProLIF MET769.A` ve *Reward Hacking* oranı) ölçmek için her kolun ürettiği **Top-K** adayları (ve gerekirse `Seed 1337 / 2026` koşularını) **ayrı, koşuya özel JSONL defterleriyle (`ledger_path=...`)** kenetleyip `src.validation` üzerinden birebir aynı metriklerle denetleyebilirsin; koşu süresi / bütçe planını deney tasarımında şeffafça raporla.
 3. **Adım 3 ve Adım 9 Çapalarının Korunması:**
    - `results/step3_redocking_validation.json`, `results/step9_validation_metrics.json`, `results/step9_validated_top10.csv` ve `data/structures/top10_validated_poses/*.sdf` dosyaları Adım 11 (`Streamlit + Py3Dmol` 3B arayüzü) tarafından doğrudan okunacaktır; kendi ablasyon çıktılarını `results/step10_*` ve `results/figures/step10_*` olarak kaydet.
+
+---
+
+### Adım 10 — Claude Code (2026-12-10)
+
+**Çapraz denetim (Adım 9):** `uv run pytest` → **128/128** geçti. `src/validation/`, `results/step9_*`,
+`results/step3_redocking_validation.json` ve `data/structures/top10_validated_poses/*.sdf` korundu.
+Kanonik kâhin defteri (`data/processed/docking_oracle_calls.jsonl`) **1001 kayıt / 1000 faturalanmış**
+olarak mühürlü kaldı; Adım 10 bu dosyaya **tek bir satır bile yazmadı**.
+
+#### 1. Teslimatlar
+
+- `src/ablation/runner.py` — kesintiye dayanıklı 24 kollu matris koşucusu (üret → seç → kenetle → doğrula).
+- `src/ablation/report.py` — tohumlar arası `ortalama ± örneklem std` toplayıcı; yayın tabloları.
+- `src/ablation/plot_step10.py` — 6 panelli yayın figürü.
+- `results/step10_ablation_metrics.json` — 24 kolun ham metrikleri (tüm tabloların **tek** kaynağı).
+- `results/step10_ablation_table.csv`, `results/step10_beta_sensitivity.csv`,
+  `results/step10_per_arm_metrics.csv`, `results/step10_ablation_tables.md`.
+- `results/figures/step10_ablation.png`.
+- `tests/test_step10_ablation.py` — **30** test. Toplam paket: **158/158**.
+
+#### 2. Deney tasarımı kararları (raporlanabilir olması için açıkça kaydedildi)
+
+1. **Sabit kenetlenme tohumu (`docking_seed = 42`).** Kollar arası fark molekülden gelmeli, kenetleyicinin
+   stokastiğinden değil. Tohum değişkeni yalnızca **üretim** tarafında taşınır.
+2. **Kol başına ayrı defter (`ledger_path`).** `CLAUDE.md` Kural 2.4'teki `N = 1000` bütçesi *koşu başınadır*;
+   tek bir paylaşılan defter kolları birbirinin bütçesinden harcatırdı.
+3. **Yeniden kullanım harcama değildir.** Aynı molekül ikinci kez seçilirse `reused_from` künyesiyle kaydedilir
+   ve `counts_against_budget = false` olur. `B4` tohum 1337'de **39**, tohum 2026'da **86** çağrı bu yolla
+   korundu (faturalanan: **960** ve **913**; ikisi de `1000` sınırının altında).
+4. **`B4` kasıtlı olarak asimetriktir.** Tohum 42, Adım 8'in mühürlü `1000` çağrısını **sıfır yeni kenetlenme**
+   ile yeniden kullanır (`1000/1000`); tohum 1337 ve 2026 tam 3 turlu aktif öğrenmeyi baştan koşar.
+5. **Top-K kırpılmaz.** Gömülemeyen moleküller paydada kalır (bkz. §4.2).
+
+#### 3. Sonuçlar
+
+**3.1 Ablasyon merdiveni** (`Top-100`, 3 tohum, `ortalama ± örneklem std`)
+
+| Kol | CNNaff | 3B'ye gömülebilir | PoseBusters | MET769 H-bağı | Özgünlük | Ödül hilesi | Tahmini pIC50 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `B0` sanal tarama | **7.637 ± 0.121** | 1.000 | **1.000** | **0.880** | 0.000 | **0.043** | 9.012 |
+| `B1` ham RL | 5.499 ± 0.469 | 0.637 ± 0.347 | 0.573 | 0.243 | **1.000** | 0.657 | 10.148 |
+| `B2` + çok-amaçlı | 6.452 ± 0.193 | 0.997 | 0.973 | 0.193 | 0.987 | 0.341 | 9.187 |
+| `B3` + LCB (`β=1`) | 6.517 ± 0.350 | 1.000 | 0.967 | 0.247 | 0.970 | 0.230 | 9.632 |
+| `B4` + aktif öğrenme | 6.356 ± 0.784 | 1.000 | 0.827 | 0.550 | 1.000 | 0.790 | 9.677 |
+
+**3.2 `β` duyarlılığı** (`B3`, her `β` için 3 tohum) — **tezin birinci katkısının doğrudan kanıtı**
+
+| `β` | Ödül hilesi | Ödül hilesi (en iyi poz) | Tahmini pIC50 (ort.) | `pIC50 > 8` oranı | CNNaff | MET769 | Özgünlük | SA |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `0.0` | 0.341 ± 0.077 | 0.040 | 9.187 | 1.000 | 6.452 | 0.193 | 0.987 | 3.240 |
+| `0.5` | 0.243 ± 0.045 | 0.013 | 9.631 | 1.000 | 6.478 | 0.160 | 0.983 | 3.096 |
+| `1.0` | 0.230 ± 0.125 | 0.023 | 9.632 | 0.977 | 6.517 | 0.247 | 0.970 | 3.443 |
+| `2.0` | **0.073 ± 0.040** | **0.000** | **8.223** | **0.630** | **6.995** | **0.480** | 0.730 ± 0.225 | **2.685** |
+
+- Ödül hilesi `β` ile **tek yönlü** düşüyor: `%34.1 → %24.3 → %23.0 → %7.3`.
+- `β=2`, en iyi poz kriterine göre hileyi **tam olarak sıfırlayan** tek ayardır.
+- **En keskin kanıt potens tahmininin kendisinde:** `β=2`, topluluğun ortalama tahminini `9.19`'dan
+  **`8.22`**'ye çeker — `B0`'ın gerçek `ChEMBL` aktiflerinin okuduğu `9.01` bandına. Diğer tüm ayarlarda
+  model Top-100'ün **%100**'üne `pIC50 > 8` verir; `β=2`'de bu oran `%63`'e iner. Yani LCB cezası üreticiyi,
+  topluluğun *kendinden emin biçimde yanıldığı* bölgeden geri çekiyor. (`B1` tohum 42'nin `pIC50 = 11.62`
+  ortalaması — hiçbir gerçek EGFR inhibitörünün ulaşmadığı bir değer — cezasız halin ne olduğunu gösterir.)
+- `β=2` afiniteden **ödün vermiyor, kazandırıyor** (`CNNaff 6.45 → 7.00`; menteşe H-bağı `%19 → %48`;
+  `SA 3.24 → 2.69`). **Tek bedel özgünlükte:** `%98.7 → %73.0 ± %22.5` — beklenen mekanizma, çünkü `σ` eğitim
+  dağılımına yakın yerde küçüktür. **Önerilen yapılandırma: `B3` + `β=2`.**
+
+**3.3 Negatif sonuç — `B4` hile direncinde `B3`'ü geçemiyor**
+
+`B4` tam sistem olmasına rağmen ödül hilesi oranı `%79.0 ± 21.7` (`B3`: `%23.0`) ve bu, en iyi poz kriterinde
+de ayakta kalıyor (`%56.3`), yani poz sıralaması artefaktı değil. Üç `B4` tohumunun **hepsinde**
+`pIC50 > 8` oranı `1.000`. Mekanizma: `B4`'ün seçimini **kenetlenme vekili** yapar ve **o vekilin üzerinde
+hiçbir belirsizlik cezası yoktur**. `LCB` yalnızca potens topluluğunu korur; döngüye ikinci bir sömürülebilir
+model girince hile oradan geri gelir. Bu, tezin iddiasını **olumsuz örnekle** güçlendiren bir bulgudur:
+belirsizlik cezası döngüdeki *her* vekil için gereklidir.
+
+> `B4` tohum 42'nin `PoseBusters %100` + `MET769 %97` + `CNNaff 7.17` okuması, moleküllerin menteşe
+> temasını fiziksel olarak geçerli pozda kurduğunu gösterir; zayıf olan `Vina` skorudur (`-5.94`).
+> Menteşe H-bağı bağlanma için **gerekli ama yeterli değildir**. Adım 12 bu ayrımı açıkça yazmalıdır.
+
+**3.4 Determinizm kontrolü.** `B3_s42_b0` ile `B2_s42` bağımsız olarak koşulmuş iki ayrı koldur ve
+**17 metrik sütununda birebir aynı** sonucu vermiştir. `β=0`'da `LCB = μ − 0·σ = μ`, yani `B2`'nin ödülü;
+aynı tohum aynı molekülleri üretir. Boru hattının tekrarlanabilirliğinin bağımsız kanıtıdır.
+
+#### 4. Adım 9 modülüne yapılan iki müdahale (ikisi de **eklemeli**, hiçbir Adım 9 çıktısı değişmedi)
+
+**4.1 `PoseBusters` zaman sınırı (`configs/experiment.yaml` → `validation.posebusters_timeout_sec: 300`).**
+`PoseBusters`'ın iç zaman sınırı yoktur; enerji-oranı testi `RDKit` konformer üretimi çağırır ve bu, ham
+RL'in (`B1`) ürettiği dejenere kaynaşmış polisiklik kafeslerde **pratikte hiç dönmez** — tek bir ligand
+**6,5 CPU-saati** yakıp matrisi kendi arkasında kilitledi. `evaluate_posebusters` artık `per_chunk_timeout_sec`
+alıyor; **varsayılan `None`**, yani Adım 9'un koştuğu yol **bayt bayt aynıdır** ve sonuçları yeniden
+üretilebilir. Süre aşan poz `posebusters_timeout = True` ile işaretlenir, **başarısız sayılır** (iyimser değil,
+karamsar yönde) ve **önbelleğe yazılmaz**. Matris genelinde **55 / 2.289 poz** (`%2.4`) bu yolla feda edildi;
+oran `posebusters_timeout_rate` sütununda her kol için raporlanır. `tests/test_step9_validation.py` → **7/7**.
+
+> Not: `ProcessPoolExecutor` başlamış bir görevi iptal edemez, bu yüzden `multiprocessing.Pool.terminate()`
+> kullanıldı; havuz öldürülmeden önce **biten işler hasat edilir**, böylece kesinti tamamlanmış hesabı çöpe atmaz.
+
+**4.2 Payda düzeltmesi — bilimsel bütünlük hatasıydı.** `ETKDGv3` ile gömülemeyen moleküllerin pozu yoktur,
+dolayısıyla doğrulama tablosundan **sessizce düşerler**: bir kolun *en kötü* önerileri kendi karnesinden
+silinir. `B1_s1337` bu yüzden `PoseBusters %74.1` okuyordu; kolun kendi Top-K'sı üzerinden gerçek oran
+**`%20.0`** idi (`B1_s42`: `%82.3` → `%56.0`). Metrikler artık kolun **kendi Top-K'sı** üzerinden de
+raporlanıyor (`topk_*` sütunları + `dockable_rate`); eski "pozlananlar üzerinden" çerçeveleme de korundu,
+böylece iki okuma karşılaştırılabilir. `topk.csv` geri doldurmasıyla **hiçbir kol yeniden koşulmadı ve
+hiç `GNINA` bütçesi harcanmadı**.
+
+#### 5. Düzeltilen hata — `B4` kimlik çakışması
+
+`stage_select`, her kol için `arm_id`-kapsamlı `mol_id` üretiyordu. `B4`'ün adayları ise Adım 8'den
+**zaten kenetlenmiş** gelir ve **defteri o kimliklerle anahtarlanmıştır**. Üstüne yazmak hata vermez,
+**sessizce sıfır pozlu bir kol** üretirdi — ki bu bilimsel sonuç gibi okunurdu. `mol_id` kolonu varsa artık
+korunur. İki test bunu çiviliyor (`test_b4_keeps_the_ids_its_ledger_is_keyed_on`,
+`test_an_arm_without_ids_still_gets_arm_scoped_ones`).
+
+#### 6. Bütçe denetimi (kol kol)
+
+| Kol | Faturalanan | Sınır | Durum |
+| :--- | :--- | :--- | :--- |
+| `B0`–`B3` (21 kol) | `0`–`100` | `1000` | ✅ |
+| `B4_s42_b1` | `1000` | `1000` | ✅ (Adım 8'in defteri, **0 yeni çağrı**) |
+| `B4_s1337_b1` | `960` | `1000` | ✅ (`39` yeniden kullanım) |
+| `B4_s2026_b1` | `913` | `1000` | ✅ (`86` yeniden kullanım) |
+| **Kanonik defter** | **`1000 / 1000`** | — | ✅ **mühürlü, değiştirilmedi** |
+
+Tohum `1337` ve `2026` için kenetlenme vekilleri **mühürlü defterden** eğitildi, sıfır yeni çağrıyla
+(`RMSE 0.3358` / `0.3214`).
+

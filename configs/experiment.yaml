@@ -394,6 +394,14 @@ active_learning:
 
 validation:
   posebusters_require_all_18: true
+  # PoseBusters has no internal time limit. Its energy-ratio check calls RDKit
+  # conformer generation, which does not terminate in practice on the degenerate
+  # fused polycyclic cages that naive RL (B1) emits: one such ligand burned
+  # 6.5 CPU-hours in a single worker and stalled the Step 10 matrix behind it.
+  # Step 10 therefore caps each pose. Step 9's sealed results were produced with
+  # NO cap and are reproduced by leaving this unset at that call site.
+  # 300 s matches the engine timeout already used for a single GNINA dock.
+  posebusters_timeout_sec: 300
   require_hinge_hbond: true
   novelty_max_tanimoto: 0.40
   morgan_radius: 2

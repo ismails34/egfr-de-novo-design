@@ -161,6 +161,24 @@ class DockingSurrogateReport:
 # ---------------------------------------------------------------------------
 # Surrogate
 # ---------------------------------------------------------------------------
+def surrogate_model_dir(
+    split_seed: int,
+    config: dict[str, Any] | None = None,
+    model_tag: str | None = None,
+) -> Path:
+    """Where one surrogate's checkpoints live.
+
+    `model_tag` isolates an ablation arm's surrogate from the canonical Step 6/8
+    one. Step 10 trains a surrogate per B4 replicate on that replicate's OWN
+    ledger; without a tag they would all write to `seed_42` and the last arm to
+    finish would silently become the model every other arm loads.
+    """
+    cfg = config if config is not None else load_config()
+    base = PROJECT_ROOT / str(cfg["docking_surrogate"]["model_dir"])
+    name = f"seed_{split_seed}" if not model_tag else f"seed_{split_seed}__{model_tag}"
+    return base / name
+
+
 @dataclass
 class DockingSurrogate:
     """Loaded D-MPNN ensemble predicting the 3D docking score from SMILES."""
@@ -190,10 +208,11 @@ class DockingSurrogate:
         split_seed: int = 42,
         config: dict[str, Any] | None = None,
         device: str = "auto",
+        model_tag: str | None = None,
     ) -> "DockingSurrogate":
         cfg = config if config is not None else load_config()
         sur_cfg = cfg["docking_surrogate"]
-        model_dir = PROJECT_ROOT / str(sur_cfg["model_dir"]) / f"seed_{split_seed}"
+        model_dir = surrogate_model_dir(split_seed, cfg, model_tag)
         manifest_path = model_dir / "manifest.json"
         if not manifest_path.exists():
             raise FileNotFoundError(
@@ -307,14 +326,23 @@ def train_docking_surrogate(
     config: dict[str, Any] | None = None,
     force_retrain: bool = True,
     verbose: bool = True,
+    ledger_path: Path | None = None,
+    model_tag: str | None = None,
 ) -> tuple[DockingSurrogate, DockingSurrogateReport]:
-    """Fit the surrogate ensemble on every successful docking result in the ledger."""
+    """Fit the surrogate ensemble on every successful docking result in the ledger.
+
+    `ledger_path` and `model_tag` exist for Step 10: each B4 replicate owns a
+    separate ledger and must train from it alone, writing to its own directory.
+    Defaulting both to `None` keeps the canonical Step 6/8 behaviour exactly.
+    """
     cfg = config if config is not None else load_config()
     sur_cfg = cfg["docking_surrogate"]
-    model_dir = PROJECT_ROOT / str(sur_cfg["model_dir"]) / f"seed_{split_seed}"
+    model_dir = surrogate_model_dir(split_seed, cfg, model_tag)
     model_dir.mkdir(parents=True, exist_ok=True)
 
-    frame = load_campaign_frame(campaign=campaign, successful_only=True)
+    frame = load_campaign_frame(
+        campaign=campaign, ledger_path=ledger_path, successful_only=True
+    )
     if frame.empty:
         raise RuntimeError(
             "The docking ledger holds no successful results; run the Step 6 "

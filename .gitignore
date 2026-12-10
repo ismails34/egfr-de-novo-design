@@ -38,3 +38,19 @@ Thumbs.db
 .idea/
 .licenses/
 *.log
+
+# Long-running ablation logs (Step 10)
+logs/
+
+# Step 10 ablation bulk artefacts. The matrix writes 710 MB of per-arm tables
+# and 68 MB of pose SDFs; neither belongs in history. The per-arm oracle
+# ledgers DO: they are the budget provenance for every arm, and the headline
+# metrics JSON now carries n_topk itself, so the publication tables rebuild
+# from committed files alone.
+data/processed/ablation/arms/
+data/processed/ablation/poses/
+!data/processed/ablation/ledgers/
+
+# Nested 3D pose SDFs (Step 8 active-learning rounds); the top-level rule
+# above does not reach into subdirectories.
+data/processed/al_poses/**/*.sdf

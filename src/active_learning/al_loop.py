@@ -427,7 +427,12 @@ class ActiveLearningReport:
 # ---------------------------------------------------------------------------
 # Fixed round-0 evaluation set
 # ---------------------------------------------------------------------------
-def _fixed_round0_test_ids(config: dict[str, Any], split_seed: int) -> list[str]:
+def _fixed_round0_test_ids(
+    config: dict[str, Any],
+    split_seed: int,
+    ledger_path: Path | None = None,
+    campaign: str = "initial_pool",
+) -> list[str]:
     """The Step 6 initial-pool molecules that hash into the test fold.
 
     Fixed across rounds on purpose. The hash folds keep every molecule in its
@@ -436,7 +441,9 @@ def _fixed_round0_test_ids(config: dict[str, Any], split_seed: int) -> list[str]
     on this frozen set is the only round-over-round comparison that means
     anything.
     """
-    frame = load_campaign_frame(campaign="initial_pool", successful_only=True)
+    frame = load_campaign_frame(
+        campaign=campaign, ledger_path=ledger_path, successful_only=True
+    )
     ratios = config["docking_surrogate"]["split_ratios"]
     ids = [
         str(mid)
@@ -451,9 +458,13 @@ def _evaluate_on_fixed_test(
     surrogate: DockingSurrogate,
     mol_ids: Sequence[str],
     config: dict[str, Any],
+    ledger_path: Path | None = None,
+    campaign: str = "initial_pool",
 ) -> dict[str, Any]:
-    """Surrogate error on the frozen Step 6 test molecules."""
-    frame = load_campaign_frame(campaign="initial_pool", successful_only=True)
+    """Surrogate error on the frozen round-0 test molecules."""
+    frame = load_campaign_frame(
+        campaign=campaign, ledger_path=ledger_path, successful_only=True
+    )
     frame = frame[frame["mol_id"].astype(str).isin(set(mol_ids))].reset_index(drop=True)
     if frame.empty:
         return {"n": 0}
@@ -493,9 +504,15 @@ def _evaluate_on_fixed_test(
 # ---------------------------------------------------------------------------
 # Real docking summary per campaign
 # ---------------------------------------------------------------------------
-def _real_docking_summary(campaign: str, config: dict[str, Any]) -> dict[str, Any]:
+def _real_docking_summary(
+    campaign: str,
+    config: dict[str, Any],
+    ledger_path: Path | None = None,
+) -> dict[str, Any]:
     """What the oracle actually said about one round's batch."""
-    frame = load_campaign_frame(campaign=campaign, successful_only=True)
+    frame = load_campaign_frame(
+        campaign=campaign, ledger_path=ledger_path, successful_only=True
+    )
     if frame.empty:
         return {"n_successful": 0}
     scores, score_kind = docking_score_column(frame, config)
@@ -531,6 +548,7 @@ def _build_scorer(
     split_seed: int,
     beta: float | None,
     device: str,
+    model_tag: str | None = None,
 ) -> tuple[MultiObjectiveScorer, Any, DockingSurrogate, Any]:
     """Assemble the B4 reward: potency ensemble + docking surrogate + ADMET."""
     from src.models.potency_ensemble import PotencyEnsemble
@@ -538,7 +556,9 @@ def _build_scorer(
 
     mode = mode_from_ablation("B4", config, beta)
     potency = PotencyEnsemble.load(split_seed=split_seed, config=config, device=device)
-    surrogate = DockingSurrogate.load(split_seed=split_seed, config=config, device=device)
+    surrogate = DockingSurrogate.load(
+        split_seed=split_seed, config=config, device=device, model_tag=model_tag
+    )
     admet = ADMETPredictor.load(config=config)
     scorer = MultiObjectiveScorer(
         config=config, mode=mode, potency=potency, docking_surrogate=surrogate, admet=admet
@@ -573,8 +593,18 @@ def run_active_learning(
     metrics_path: Path | None = None,
     skip_docking: bool = False,
     verbose: bool = True,
+    ledger_path: Path | None = None,
+    model_tag: str | None = None,
+    initial_pool_campaign: str = "initial_pool",
 ) -> ActiveLearningReport:
     """Run the 3-round B4 active-learning campaign, resuming where it stopped.
+
+    Step 10 runs this once per seed as a B4 replicate. Each replicate owns a
+    SEPARATE ledger (`ledger_path`) and a separate surrogate directory
+    (`model_tag`): the budget rule is per run, so a replicate must neither spend
+    from nor contribute to another run's 1000 calls, and its retrained surrogate
+    must not overwrite the canonical Step 6/8 one. Both default to `None`, which
+    reproduces the Step 8 behaviour byte for byte.
 
     Every expensive stage is idempotent: the oracle ledger refuses to re-dock a
     molecule it has already paid for, and a round whose docking is already
@@ -603,23 +633,32 @@ def run_active_learning(
     pose_root = PROJECT_ROOT / str(al_cfg["pose_dir"])
     pose_root.mkdir(parents=True, exist_ok=True)
 
-    fixed_ids = _fixed_round0_test_ids(cfg, sp_seed)
+    fixed_ids = _fixed_round0_test_ids(
+        cfg, sp_seed, ledger_path=ledger_path, campaign=initial_pool_campaign
+    )
     report = ActiveLearningReport(mode="B4", seed=run_seed, split_seed=sp_seed)
     t_all = time.perf_counter()
 
     # --- round 0 baseline: the Step 6 surrogate, before any AL ---------------
-    base_sur = DockingSurrogate.load(split_seed=sp_seed, config=cfg, device="auto")
+    base_sur = DockingSurrogate.load(
+        split_seed=sp_seed, config=cfg, device="auto", model_tag=model_tag
+    )
     report.baseline = {
         "surrogate_report": base_sur.report,
-        "fixed_round0_test": _evaluate_on_fixed_test(base_sur, fixed_ids, cfg),
+        "fixed_round0_test": _evaluate_on_fixed_test(
+            base_sur, fixed_ids, cfg, ledger_path=ledger_path,
+            campaign=initial_pool_campaign,
+        ),
         "n_fixed_test_molecules": len(fixed_ids),
-        "initial_pool": _real_docking_summary("initial_pool", cfg),
+        "initial_pool": _real_docking_summary(
+            initial_pool_campaign, cfg, ledger_path=ledger_path
+        ),
     }
     _release(None, base_sur)
     del base_sur
 
     if verbose:
-        led0 = OracleLedger.load()
+        led0 = OracleLedger.load(ledger_path)
         print(
             f"\n=== Adim 8 / B4 aktif ogrenme  (seed {run_seed}) ===\n"
             f"  baslangic butce : {led0.n_billed}/{dock_cfg['total_oracle_budget']} "
@@ -637,7 +676,7 @@ def run_active_learning(
         pose_dir = pose_root / f"round_{r}"
         pose_dir.mkdir(parents=True, exist_ok=True)
 
-        ledger = OracleLedger.load()
+        ledger = OracleLedger.load(ledger_path)
         already_billed_this_round = ledger.n_billed_for(campaign)
 
         if verbose:
@@ -648,7 +687,11 @@ def run_active_learning(
 
         # ---- 1. RL with the current surrogate ------------------------------
         scorer, potency, surrogate, _admet = _build_scorer(
-            cfg, sp_seed, beta, device=str(cfg["reinvent_rl"].get("scorer_device", "cpu"))
+            cfg,
+            sp_seed,
+            beta,
+            device=str(cfg["reinvent_rl"].get("scorer_device", "cpu")),
+            model_tag=model_tag,
         )
         rl_summary_path = round_dir / "rl_summary.json"
         selection_path = round_dir / "acquisition_selected.csv"
@@ -738,6 +781,7 @@ def run_active_learning(
                 seed=run_seed,
                 config=cfg,
                 output_dir=pose_dir,
+                ledger_path=ledger_path,
                 verbose=verbose,
             )
             dock_payload = {
@@ -755,7 +799,7 @@ def run_active_learning(
             # A ligand-prep failure is deliberately NOT billed, so a round can
             # finish having spent fewer than its share. Top it up so the budget
             # lands exactly on 1000 rather than quietly under-spending.
-            ledger = OracleLedger.load()
+            ledger = OracleLedger.load(ledger_path)
             shortfall = n_per_round - ledger.n_billed_for(campaign)
             if shortfall > 0:
                 dock_payload["topped_up"] = _top_up_round(
@@ -770,18 +814,28 @@ def run_active_learning(
                     pose_dir=pose_dir,
                     round_dir=round_dir,
                     verbose=verbose,
+                    ledger_path=ledger_path,
+                    model_tag=model_tag,
                 )
 
         # ---- 4. retrain the surrogate on the grown ledger -------------------
         new_sur, new_rep = train_docking_surrogate(
-            split_seed=sp_seed, config=cfg, force_retrain=True, verbose=False
+            split_seed=sp_seed,
+            config=cfg,
+            force_retrain=True,
+            verbose=False,
+            ledger_path=ledger_path,
+            model_tag=model_tag,
         )
         sur_payload = new_rep.to_dict()
-        fixed_payload = _evaluate_on_fixed_test(new_sur, fixed_ids, cfg)
+        fixed_payload = _evaluate_on_fixed_test(
+            new_sur, fixed_ids, cfg, ledger_path=ledger_path,
+            campaign=initial_pool_campaign,
+        )
         _release(None, new_sur)
         del new_sur
 
-        ledger = OracleLedger.load()
+        ledger = OracleLedger.load(ledger_path)
         rr = RoundReport(
             round_idx=r,
             campaign=campaign,
@@ -792,7 +846,7 @@ def run_active_learning(
             fixed_test=fixed_payload,
             oracle_calls_billed_total=int(ledger.n_billed),
             oracle_calls_remaining=int(ledger.remaining_budget(cfg)),
-            real_docking=_real_docking_summary(campaign, cfg),
+            real_docking=_real_docking_summary(campaign, cfg, ledger_path=ledger_path),
             wall_time_sec=time.perf_counter() - t_round,
         )
         report.rounds.append(rr)
@@ -812,10 +866,10 @@ def run_active_learning(
             )
 
         # Persist after every round: a 4-hour campaign must survive a shutdown.
-        _write_metrics(report, cfg, metrics_path, t_all)
+        _write_metrics(report, cfg, metrics_path, t_all, ledger_path=ledger_path)
 
     report.wall_time_sec = time.perf_counter() - t_all
-    _write_metrics(report, cfg, metrics_path, t_all)
+    _write_metrics(report, cfg, metrics_path, t_all, ledger_path=ledger_path)
     return report
 
 
@@ -831,6 +885,8 @@ def _top_up_round(
     pose_dir: Path,
     round_dir: Path,
     verbose: bool,
+    ledger_path: Path | None = None,
+    model_tag: str | None = None,
 ) -> dict[str, Any]:
     """Replace unbilled ligand-prep failures so the round spends its full share."""
     pool_path = round_dir / "generated_candidates.csv"
@@ -839,7 +895,11 @@ def _top_up_round(
 
     pool = pd.read_csv(pool_path)
     scorer, potency, surrogate, _ = _build_scorer(
-        cfg, sp_seed, beta, device=str(cfg["reinvent_rl"].get("scorer_device", "cpu"))
+        cfg,
+        sp_seed,
+        beta,
+        device=str(cfg["reinvent_rl"].get("scorer_device", "cpu")),
+        model_tag=model_tag,
     )
     try:
         acq = select_acquisition_batch(
@@ -847,6 +907,7 @@ def _top_up_round(
             scorer=scorer,
             n_target=shortfall,
             config=cfg,
+            ledger=OracleLedger.load(ledger_path),
             extra_exclude=selected["canonical_smiles"].astype(str).tolist(),
         )
     finally:
@@ -870,6 +931,7 @@ def _top_up_round(
         seed=run_seed,
         config=cfg,
         output_dir=pose_dir,
+        ledger_path=ledger_path,
         verbose=verbose,
     )
     return {"shortfall": shortfall, "filled": int(len(extra))}
@@ -880,8 +942,9 @@ def _write_metrics(
     config: dict[str, Any],
     metrics_path: Path | None,
     t_start: float,
+    ledger_path: Path | None = None,
 ) -> Path:
-    ledger = OracleLedger.load()
+    ledger = OracleLedger.load(ledger_path)
     report.budget = ledger.summary(config)
     report.wall_time_sec = time.perf_counter() - t_start
     dest = Path(metrics_path) if metrics_path is not None else METRICS_PATH
